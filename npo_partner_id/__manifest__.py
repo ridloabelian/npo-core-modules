@@ -20,6 +20,7 @@
         "security/npo_partner_security.xml",
         "security/ir.model.access.csv",
         "data/administrative_data.xml",
+        "data/occupation_data.xml",
         "views/administrative_division_views.xml",
         "views/partner_occupation_views.xml",
         "views/res_partner_views.xml",

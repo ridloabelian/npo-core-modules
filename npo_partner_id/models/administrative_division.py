@@ -31,9 +31,12 @@ class NpoAdministrativeProvince(models.Model):
         compute="_compute_regency_count",
     )
 
-    _sql_constraints = [
-        ("code_uniq", "unique(code)", "Kode Provinsi Kemendagri harus unik!"),
-    ]
+    if hasattr(models, "Constraint"):
+        _code_uniq = models.Constraint("unique(code)", "Kode Provinsi Kemendagri harus unik!")
+    else:
+        _sql_constraints = [
+            ("code_uniq", "unique(code)", "Kode Provinsi Kemendagri harus unik!"),
+        ]
 
     @api.depends("regency_ids")
     def _compute_regency_count(self):
@@ -89,9 +92,12 @@ class NpoAdministrativeRegency(models.Model):
         compute="_compute_district_count",
     )
 
-    _sql_constraints = [
-        ("code_uniq", "unique(code)", "Kode Kabupaten/Kota Kemendagri harus unik!"),
-    ]
+    if hasattr(models, "Constraint"):
+        _code_uniq = models.Constraint("unique(code)", "Kode Kabupaten/Kota Kemendagri harus unik!")
+    else:
+        _sql_constraints = [
+            ("code_uniq", "unique(code)", "Kode Kabupaten/Kota Kemendagri harus unik!"),
+        ]
 
     @api.depends("district_ids")
     def _compute_district_count(self):
@@ -146,9 +152,12 @@ class NpoAdministrativeDistrict(models.Model):
         compute="_compute_village_count",
     )
 
-    _sql_constraints = [
-        ("code_uniq", "unique(code)", "Kode Kecamatan Kemendagri harus unik!"),
-    ]
+    if hasattr(models, "Constraint"):
+        _code_uniq = models.Constraint("unique(code)", "Kode Kecamatan Kemendagri harus unik!")
+    else:
+        _sql_constraints = [
+            ("code_uniq", "unique(code)", "Kode Kecamatan Kemendagri harus unik!"),
+        ]
 
     @api.depends("village_ids")
     def _compute_village_count(self):
@@ -214,9 +223,12 @@ class NpoAdministrativeVillage(models.Model):
         index=True,
     )
 
-    _sql_constraints = [
-        ("code_uniq", "unique(code)", "Kode Desa/Kelurahan Kemendagri harus unik!"),
-    ]
+    if hasattr(models, "Constraint"):
+        _code_uniq = models.Constraint("unique(code)", "Kode Desa/Kelurahan Kemendagri harus unik!")
+    else:
+        _sql_constraints = [
+            ("code_uniq", "unique(code)", "Kode Desa/Kelurahan Kemendagri harus unik!"),
+        ]
 
     @api.depends("code", "name", "type", "postal_code")
     def _compute_display_name(self):

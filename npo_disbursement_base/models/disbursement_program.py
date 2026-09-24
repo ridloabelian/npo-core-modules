@@ -75,9 +75,12 @@ class NpoDisbursementProgram(models.Model):
         string="Kriteria Kelayakan & Deskripsi Program",
     )
 
-    _sql_constraints = [
-        ("code_company_uniq", "unique(code, company_id)", "Kode Program Penyaluran harus unik per lembaga!"),
-    ]
+    if hasattr(models, "Constraint"):
+        _code_company_uniq = models.Constraint("unique(code, company_id)", "Kode Program Penyaluran harus unik per lembaga!")
+    else:
+        _sql_constraints = [
+            ("code_company_uniq", "unique(code, company_id)", "Kode Program Penyaluran harus unik per lembaga!"),
+        ]
 
     @api.depends("company_id")
     def _compute_disbursed_stats(self):

@@ -140,6 +140,11 @@ class ResPartner(models.Model):
         string="Rincian Usaha / Pekerjaan",
         help="Deskripsi spesifik jenis pekerjaan (contoh: Penjual cilok keliling, Petani padi penggarap)",
     )
+    currency_id = fields.Many2one(
+        comodel_name="res.currency",
+        string="Mata Uang",
+        default=lambda self: self.env.company.currency_id,
+    )
     monthly_income = fields.Monetary(
         string="Penghasilan Rata-rata / Bulan",
         currency_field="currency_id",
@@ -230,13 +235,19 @@ class ResPartner(models.Model):
     # -------------------------------------------------------------------------
     # CONSTRAINTS & COMPUTED FIELDS
     # -------------------------------------------------------------------------
-    _sql_constraints = [
-        (
-            "nik_company_uniq",
+    if hasattr(models, "Constraint"):
+        _nik_company_uniq = models.Constraint(
             "unique(nik, company_id)",
             "NIK sudah terdaftar dalam sistem untuk entitas/perusahaan ini! NIK harus unik.",
-        ),
-    ]
+        )
+    else:
+        _sql_constraints = [
+            (
+                "nik_company_uniq",
+                "unique(nik, company_id)",
+                "NIK sudah terdaftar dalam sistem untuk entitas/perusahaan ini! NIK harus unik.",
+            ),
+        ]
 
     @api.model_create_multi
     def create(self, vals_list):

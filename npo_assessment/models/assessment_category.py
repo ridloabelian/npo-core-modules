@@ -46,9 +46,12 @@ class NpoAssessmentCategory(models.Model):
         default=True,
     )
 
-    _sql_constraints = [
-        ("code_uniq", "unique(code)", "Kode Kategori Penilaian harus unik!"),
-    ]
+    if hasattr(models, "Constraint"):
+        _code_uniq = models.Constraint("unique(code)", "Kode Kategori Penilaian harus unik!")
+    else:
+        _sql_constraints = [
+            ("code_uniq", "unique(code)", "Kode Kategori Penilaian harus unik!"),
+        ]
 
     @api.depends("criterion_ids")
     def _compute_criterion_count(self):
