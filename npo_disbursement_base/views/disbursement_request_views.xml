@@ -189,7 +189,7 @@
                 <filter string="Bantuan Tunai" name="filter_cash" domain="[('disbursement_type', '=', 'cash')]"/>
                 <filter string="Bantuan Sembako / Natura" name="filter_goods" domain="[('disbursement_type', '=', 'goods')]"/>
                 <filter string="Transfer Bank" name="filter_transfer" domain="[('disbursement_type', '=', 'transfer')]"/>
-                <group expand="0" string="Group By">
+                <group name="group_by">
                     <filter string="Program Penyaluran" name="group_program" context="{'group_by': 'program_id'}"/>
                     <filter string="Status Alur" name="group_state" context="{'group_by': 'state'}"/>
                     <filter string="Bentuk Penyaluran" name="group_type" context="{'group_by': 'disbursement_type'}"/>

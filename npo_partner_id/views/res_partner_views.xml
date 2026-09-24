@@ -7,7 +7,7 @@
         <field name="priority">20</field>
         <field name="arch" type="xml">
             <!-- Add NPO flags to header or top section -->
-            <xpath expr="//div[hasclass('oe_title')]" position="before">
+            <xpath expr="//field[@name='company_type']" position="before">
                 <div class="o_row mb-2">
                     <span class="badge rounded-pill text-bg-primary me-2" invisible="not is_npo_beneficiary">
                         Penerima Manfaat NPO

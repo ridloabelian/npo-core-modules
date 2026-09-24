@@ -6,25 +6,22 @@
         <field name="sequence">25</field>
     </record>
 
-    <!-- Role 1: User / Staf NPO -->
+    <!-- Role 1: User / Staf Operasional NPO -->
     <record id="group_npo_user" model="res.groups">
-        <field name="name">User / Staf Operasional</field>
-        <field name="category_id" ref="category_npo_management"/>
+        <field name="name">User / Staf Operasional NPO</field>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
     </record>
 
     <!-- Role 2: Surveyor Lapangan -->
     <record id="group_npo_surveyor" model="res.groups">
         <field name="name">Surveyor / Petugas Lapangan</field>
-        <field name="category_id" ref="category_npo_management"/>
         <field name="implied_ids" eval="[(4, ref('group_npo_user'))]"/>
     </record>
 
     <!-- Role 3: Manajer NPO -->
     <record id="group_npo_manager" model="res.groups">
         <field name="name">Manajer / Administrator NPO</field>
-        <field name="category_id" ref="category_npo_management"/>
         <field name="implied_ids" eval="[(4, ref('group_npo_surveyor'))]"/>
-        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
     </record>
 </odoo>

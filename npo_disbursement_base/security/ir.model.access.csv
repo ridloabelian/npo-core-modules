@@ -6,3 +6,7 @@ access_npo_disbursement_req_surveyor,npo.disbursement.request.surveyor,model_npo
 access_npo_disbursement_req_mgr,npo.disbursement.request.mgr,model_npo_disbursement_request,npo_partner_id.group_npo_manager,1,1,1,1
 access_npo_disbursement_line_user,npo.disbursement.request.line.user,model_npo_disbursement_request_line,npo_partner_id.group_npo_user,1,1,1,1
 access_npo_disbursement_line_mgr,npo.disbursement.request.line.mgr,model_npo_disbursement_request_line,npo_partner_id.group_npo_manager,1,1,1,1
+access_npo_disbursement_user,npo.disbursement.user,model_npo_disbursement,npo_partner_id.group_npo_user,1,1,1,0
+access_npo_disbursement_mgr,npo.disbursement.mgr,model_npo_disbursement,npo_partner_id.group_npo_manager,1,1,1,1
+access_npo_disb_line_user,npo.disbursement.line.user,model_npo_disbursement_line,npo_partner_id.group_npo_user,1,1,1,1
+access_npo_disb_line_mgr,npo.disbursement.line.mgr,model_npo_disbursement_line,npo_partner_id.group_npo_manager,1,1,1,1

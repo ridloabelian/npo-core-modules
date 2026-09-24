@@ -15,7 +15,7 @@
     <!-- MASTER PROGRAM -->
     <menuitem id="menu_npo_program_config"
               name="Program Penyaluran"
-              parent="npo_partner_id.menu_npo_configuration_root"
+              parent="npo_partner_id.menu_npo_config"
               action="action_npo_disbursement_program"
               sequence="40"/>
 </odoo>

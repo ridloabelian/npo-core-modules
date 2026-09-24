@@ -15,7 +15,7 @@
     <!-- KONFIGURASI PARAMETER -->
     <menuitem id="menu_npo_config_assessment"
               name="Parameter Asesmen Kemiskinan"
-              parent="npo_partner_id.menu_npo_configuration_root"
+              parent="npo_partner_id.menu_npo_config"
               sequence="30"/>
 
     <menuitem id="menu_npo_config_assessment_cat"

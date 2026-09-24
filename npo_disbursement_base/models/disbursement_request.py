@@ -409,3 +409,15 @@ class NpoDisbursementRequestLine(models.Model):
     def _compute_subtotal(self):
         for rec in self:
             rec.subtotal = rec.quantity * rec.unit_price
+
+
+class NpoDisbursement(models.Model):
+    _name = "npo.disbursement"
+    _inherit = "npo.disbursement.request"
+    _description = "Transaksi Penyaluran Manfaat NPO"
+
+
+class NpoDisbursementLine(models.Model):
+    _name = "npo.disbursement.line"
+    _inherit = "npo.disbursement.request.line"
+    _description = "Baris Rincian Penyaluran Manfaat NPO"

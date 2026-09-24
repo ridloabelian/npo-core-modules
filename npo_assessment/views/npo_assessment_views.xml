@@ -1,73 +1,171 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="view_npo_assessment_tree" model="ir.ui.view">
-        <field name="name">npo.assessment.list</field>
-        <field name="model">npo.assessment</field>
-        <field name="arch" type="xml">
-            <list string="Daftar Asesmen Kelayakan Mustahik" decoration-info="state == 'draft'" decoration-warning="state == 'submitted'" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'">
-                <field name="name"/>
-                <field name="partner_id"/>
-                <field name="nik"/>
-                <field name="assessment_date"/>
-                <field name="surveyor_id"/>
-                <field name="total_score" widget="badge" decoration-danger="total_score &lt;= 30" decoration-warning="total_score &gt; 30 and total_score &lt;= 55" decoration-success="total_score &gt; 55"/>
-                <field name="poverty_classification"/>
-                <field name="state" widget="badge"/>
-            </list>
-        </field>
-    </record>
-
+    <!-- FORM VIEW NPO ASSESSMENT -->
     <record id="view_npo_assessment_form" model="ir.ui.view">
         <field name="name">npo.assessment.form</field>
         <field name="model">npo.assessment</field>
         <field name="arch" type="xml">
-            <form string="Asesmen Kelayakan Mustahik">
+            <form string="Asesmen &amp; Survei Kemiskinan Universal">
                 <header>
-                    <button name="action_load_default_criteria" string="Muat Ulang Indikator" type="object" invisible="state != 'draft'" class="btn-secondary"/>
-                    <button name="action_submit" string="Ajukan Verifikasi" type="object" invisible="state != 'draft'" class="btn-primary"/>
-                    <button name="action_verify" string="Verifikasi" type="object" invisible="state != 'submitted'" class="btn-primary" groups="npo_partner_id.group_npo_manager"/>
-                    <button name="action_approve" string="Setujui Layak" type="object" invisible="state != 'verified'" class="btn-success" groups="npo_partner_id.group_npo_manager"/>
-                    <button name="action_reject" string="Tolak / Tidak Layak" type="object" invisible="state in ('draft', 'approved', 'rejected')" class="btn-danger" groups="npo_partner_id.group_npo_manager"/>
-                    <button name="action_draft" string="Set ke Draf" type="object" invisible="state not in ('rejected', 'approved')" class="btn-secondary" groups="npo_partner_id.group_npo_manager"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,verified,approved"/>
+                    <button name="action_populate_criteria"
+                            type="object"
+                            string="Muat Seluruh Parameter"
+                            class="btn-secondary"
+                            invisible="state not in ('draft', 'in_progress')"/>
+                    <button name="action_start_survey"
+                            type="object"
+                            string="Mulai Survei Lapangan"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_submit"
+                            type="object"
+                            string="Ajukan Hasil Survei"
+                            class="btn-primary"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_verify"
+                            type="object"
+                            string="Verifikasi Lapangan"
+                            class="btn-success"
+                            groups="npo_partner_id.group_npo_surveyor,npo_partner_id.group_npo_manager"
+                            invisible="state != 'submitted'"/>
+                    <button name="action_approve"
+                            type="object"
+                            string="Setujui (Approval Komite)"
+                            class="btn-primary"
+                            groups="npo_partner_id.group_npo_manager"
+                            invisible="state != 'verified'"/>
+                    <button name="action_reject"
+                            type="object"
+                            string="Tolak / Tidak Layak"
+                            class="btn-danger"
+                            groups="npo_partner_id.group_npo_manager"
+                            invisible="state not in ('submitted', 'verified')"/>
+                    <button name="action_cancel"
+                            type="object"
+                            string="Batalkan"
+                            invisible="state not in ('draft', 'in_progress')"/>
+                    <button name="action_reset_draft"
+                            type="object"
+                            string="Setel ke Draft"
+                            invisible="state not in ('rejected', 'cancel')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,submitted,verified,approved"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
-                        <label for="name" class="oe_edit_only"/>
-                        <h1><field name="name"/></h1>
+                        <span class="o_form_label">Dokumen Asesmen Kelayakan</span>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
                     </div>
                     <group>
                         <group string="Informasi Calon Penerima Manfaat">
-                            <field name="partner_id" readonly="state != 'draft'"/>
-                            <field name="nik"/>
-                            <field name="assessment_type" readonly="state != 'draft'"/>
-                            <field name="assessment_date" readonly="state != 'draft'"/>
+                            <field name="partner_id" options="{'no_quick_create': True}" readonly="state in ('approved', 'rejected', 'cancel')"/>
+                            <field name="partner_nik"/>
+                            <field name="partner_kk"/>
+                            <field name="partner_phone"/>
+                            <field name="partner_address"/>
                         </group>
-                        <group string="Hasil &amp; Verifikasi">
-                            <field name="surveyor_id" readonly="state != 'draft'"/>
-                            <field name="total_score" widget="progressbar"/>
-                            <field name="poverty_classification" widget="badge"/>
-                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                        <group string="Pelaksanaan Survei Lapangan">
+                            <field name="survey_date" readonly="state in ('approved', 'rejected', 'cancel')"/>
+                            <field name="surveyor_id" options="{'no_create': True}" readonly="state in ('approved', 'rejected', 'cancel')"/>
+                            <field name="survey_type" readonly="state in ('approved', 'rejected', 'cancel')"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="verifier_id" invisible="not verifier_id"/>
+                            <field name="verification_date" invisible="not verification_date"/>
+                            <field name="approver_id" invisible="not approver_id"/>
                             <field name="approval_date" invisible="not approval_date"/>
                         </group>
                     </group>
+
+                    <!-- PANEL SKOR & DESIL KEMISKINAN UNIVERSAL -->
+                    <div class="alert alert-info d-flex justify-content-between align-items-center mb-3 p-3" role="alert">
+                        <div>
+                            <strong>Skor Kerentanan: </strong>
+                            <field name="total_score" class="h4 font-weight-bold mb-0 text-primary"/>
+                            <span class="text-muted"> / 100</span>
+                        </div>
+                        <div>
+                            <strong>Klasifikasi: </strong>
+                            <field name="decile_classification" widget="badge"
+                                   decoration-danger="decile_classification == 'desil_1'"
+                                   decoration-warning="decile_classification == 'desil_2'"
+                                   decoration-info="decile_classification == 'desil_3'"
+                                   decoration-muted="decile_classification == 'desil_4_plus'"/>
+                        </div>
+                        <div>
+                            <strong>Rekomendasi Sistem: </strong>
+                            <field name="recommendation" widget="badge"
+                                   decoration-success="recommendation == 'priority'"
+                                   decoration-info="recommendation == 'regular'"
+                                   decoration-warning="recommendation == 'conditional'"
+                                   decoration-danger="recommendation == 'not_eligible'"/>
+                        </div>
+                    </div>
+
                     <notebook>
-                        <page string="Parameter Penilaian Asesmen" name="lines">
-                            <field name="line_ids" readonly="state in ('approved', 'rejected')">
-                                <list editable="bottom">
-                                    <field name="category_id" readonly="1"/>
-                                    <field name="criterion_id" readonly="1"/>
-                                    <field name="option_id"/>
-                                    <field name="weight"/>
-                                    <field name="score"/>
-                                    <field name="notes" placeholder="Catatan kondisi lapangan..."/>
+                        <!-- TAB 1: PARAMETER PENILAIAN -->
+                        <page string="Parameter Penilaian (Multi-Kriteria)" name="page_lines">
+                            <field name="line_ids" readonly="state in ('approved', 'rejected', 'cancel')">
+                                <list editable="bottom" decoration-danger="score >= 80" decoration-warning="score >= 60 and score &lt; 80">
+                                    <field name="category_id" options="{'no_create': True}"/>
+                                    <field name="criterion_id" domain="[('category_id', '=', category_id)]" options="{'no_create': True}"/>
+                                    <field name="option_id" domain="[('criterion_id', '=', criterion_id)]" options="{'no_create': True}"/>
+                                    <field name="score" string="Skor (0-100)"/>
+                                    <field name="weight" string="Bobot Cat (%)"/>
+                                    <field name="notes" placeholder="Catatan temuan..."/>
                                 </list>
                             </field>
                         </page>
-                        <page string="Observasi &amp; Rekomendasi" name="summary">
+
+                        <!-- TAB 2: DOKUMENTASI FOTO & BERKAS -->
+                        <page string="Dokumentasi Foto Lapangan &amp; Berkas" name="page_photos">
+                            <group string="Dokumen Pendukung">
+                                <group>
+                                    <field name="has_sktm"/>
+                                    <field name="sktm_number" invisible="not has_sktm"/>
+                                    <field name="sktm_date" invisible="not has_sktm"/>
+                                </group>
+                                <group>
+                                    <field name="has_medical_certificate"/>
+                                    <field name="medical_diagnosis" invisible="not has_medical_certificate"/>
+                                </group>
+                            </group>
+                            <group string="File Berkas Pendukung (PDF/KTP/KK)">
+                                <field name="attachment_ids" widget="many2many_binary" string="Unggah Dokumen"/>
+                            </group>
+                            <separator string="Galeri Foto Lapangan Surveyor"/>
+                            <field name="photo_ids">
+                                <list editable="bottom">
+                                    <field name="name" string="Judul Foto"/>
+                                    <field name="photo_type" string="Kategori Foto"/>
+                                    <field name="image" widget="image" class="oe_avatar" options="{'preview_image': 'image', 'size': [64, 64]}"/>
+                                    <field name="notes" string="Catatan"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- TAB 3: REKOMENDASI & CATATAN -->
+                        <page string="Rekomendasi &amp; Catatan Komite" name="page_notes">
                             <group>
-                                <field name="survey_summary" placeholder="Tuliskan temuan fisik, foto rumah, kondisi lingkungan, atau fakta khusus..."/>
-                                <field name="recommendation" placeholder="Rekomendasi jenis bantuan: Bantuan Sembako, Modal Usaha, Biaya Berobat, dll..."/>
+                                <group string="Rekomendasi Bantuan">
+                                    <field name="recommended_aid_type"/>
+                                    <field name="currency_id" invisible="1"/>
+                                    <field name="recommended_amount" widget="monetary"/>
+                                </group>
+                                <group string="Geolokasi &amp; GPS">
+                                    <field name="address_surveyed" placeholder="Alamat fisik jika beda dari KTP"/>
+                                    <field name="latitude"/>
+                                    <field name="longitude"/>
+                                    <field name="google_maps_url" widget="url" invisible="not google_maps_url"/>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Catatan Observasi Surveyor Lapangan">
+                                    <field name="surveyor_notes" placeholder="Narasi temuan faktual kondisi keluarga calon penerima..."/>
+                                </group>
+                                <group string="Catatan Komite / Reviewer">
+                                    <field name="reviewer_notes" placeholder="Keputusan sidang komite kelayakan..."/>
+                                </group>
                             </group>
                         </page>
                     </notebook>
@@ -77,32 +175,73 @@
         </field>
     </record>
 
-    <record id="view_npo_assessment_filter" model="ir.ui.view">
+    <!-- LIST VIEW NPO ASSESSMENT -->
+    <record id="view_npo_assessment_list" model="ir.ui.view">
+        <field name="name">npo.assessment.list</field>
+        <field name="model">npo.assessment</field>
+        <field name="arch" type="xml">
+            <list string="Daftar Asesmen Kemiskinan" decoration-danger="decile_score == 1" decoration-warning="decile_score == 2" decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="partner_id" string="Calon Penerima"/>
+                <field name="partner_nik" string="NIK"/>
+                <field name="survey_date"/>
+                <field name="surveyor_id"/>
+                <field name="total_score" string="Skor"/>
+                <field name="decile_score" string="Desil"/>
+                <field name="decile_classification" widget="badge"/>
+                <field name="recommendation" widget="badge"/>
+                <field name="recommended_aid_type" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state in ('draft', 'in_progress')"
+                       decoration-warning="state == 'submitted'"
+                       decoration-primary="state == 'verified'"
+                       decoration-success="state == 'approved'"
+                       decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- SEARCH VIEW NPO ASSESSMENT -->
+    <record id="view_npo_assessment_search" model="ir.ui.view">
         <field name="name">npo.assessment.search</field>
         <field name="model">npo.assessment</field>
         <field name="arch" type="xml">
             <search string="Cari Asesmen">
                 <field name="name"/>
                 <field name="partner_id"/>
-                <field name="nik"/>
+                <field name="partner_nik"/>
                 <field name="surveyor_id"/>
-                <filter string="Draf" name="draft" domain="[('state', '=', 'draft')]"/>
-                <filter string="Diajukan" name="submitted" domain="[('state', '=', 'submitted')]"/>
-                <filter string="Disetujui Layak" name="approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Perlu Survei (Draft/Proses)" name="filter_pending_survey" domain="[('state', 'in', ('draft', 'in_progress'))]"/>
+                <filter string="Menunggu Review / Approval" name="filter_to_approve" domain="[('state', 'in', ('submitted', 'verified'))]"/>
+                <filter string="Disetujui" name="filter_approved" domain="[('state', '=', 'approved')]"/>
                 <separator/>
-                <group expand="0" string="Group By">
+                <filter string="Desil 1 (Sangat Miskin / Ekstrem)" name="filter_desil_1" domain="[('decile_classification', '=', 'desil_1')]"/>
+                <filter string="Desil 2 (Miskin)" name="filter_desil_2" domain="[('decile_classification', '=', 'desil_2')]"/>
+                <filter string="Desil 3 (Hampir Miskin / Rentan)" name="filter_desil_3" domain="[('decile_classification', '=', 'desil_3')]"/>
+                <separator/>
+                <filter string="Prioritas Utama" name="filter_priority" domain="[('recommendation', '=', 'priority')]"/>
+                <group name="group_by">
                     <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
-                    <filter string="Klasifikasi" name="group_poverty" context="{'group_by': 'poverty_classification'}"/>
-                    <filter string="Surveyor" name="group_surveyor" context="{'group_by': 'surveyor_id'}"/>
+                    <filter string="Desil Kemiskinan" name="group_decile" context="{'group_by': 'decile_classification'}"/>
+                    <filter string="Petugas Surveyor" name="group_surveyor" context="{'group_by': 'surveyor_id'}"/>
+                    <filter string="Bulan Survei" name="group_date" context="{'group_by': 'survey_date:month'}"/>
                 </group>
             </search>
         </field>
     </record>
 
-    <record id="action_npo_assessment" model="ir.actions.act_window">
-        <field name="name">Asesmen Kelayakan Mustahik</field>
+    <!-- ACTION NPO ASSESSMENT -->
+    <record id="action_npo_assessment_all" model="ir.actions.act_window">
+        <field name="name">Asesmen &amp; Survei Kemiskinan</field>
         <field name="res_model">npo.assessment</field>
         <field name="view_mode">list,form</field>
-        <field name="context">{'search_default_submitted': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Buat Formulir Asesmen &amp; Survei Lapangan Baru
+            </p>
+            <p>
+                Lakukan penilaian multi-kriteria berbasis kondisi fisik rumah, sanitasi, pendapatan per kapita, dan kerentanan khusus berstandar Desil DTKS.
+            </p>
+        </field>
     </record>
 </odoo>
