@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_npo_admin_province_user,npo.administrative.province.user,model_npo_administrative_province,npo_partner_id.group_npo_user,1,0,0,0
+access_npo_admin_province_mgr,npo.administrative.province.mgr,model_npo_administrative_province,npo_partner_id.group_npo_manager,1,1,1,1
+access_npo_admin_regency_user,npo.administrative.regency.user,model_npo_administrative_regency,npo_partner_id.group_npo_user,1,0,0,0
+access_npo_admin_regency_mgr,npo.administrative.regency.mgr,model_npo_administrative_regency,npo_partner_id.group_npo_manager,1,1,1,1
+access_npo_admin_district_user,npo.administrative.district.user,model_npo_administrative_district,npo_partner_id.group_npo_user,1,0,0,0
+access_npo_admin_district_mgr,npo.administrative.district.mgr,model_npo_administrative_district,npo_partner_id.group_npo_manager,1,1,1,1
+access_npo_admin_village_user,npo.administrative.village.user,model_npo_administrative_village,npo_partner_id.group_npo_user,1,0,0,0
+access_npo_admin_village_mgr,npo.administrative.village.mgr,model_npo_administrative_village,npo_partner_id.group_npo_manager,1,1,1,1
+access_npo_partner_occupation_user,npo.partner.occupation.user,model_npo_partner_occupation,npo_partner_id.group_npo_user,1,0,0,0
+access_npo_partner_occupation_mgr,npo.partner.occupation.mgr,model_npo_partner_occupation,npo_partner_id.group_npo_manager,1,1,1,1

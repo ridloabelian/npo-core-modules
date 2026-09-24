@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- PROVINCE -->
+    <record id="view_npo_administrative_province_tree" model="ir.ui.view">
+        <field name="name">npo.administrative.province.list</field>
+        <field name="model">npo.administrative.province</field>
+        <field name="arch" type="xml">
+            <list string="Daftar Provinsi Kemendagri">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="regency_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_npo_administrative_province_form" model="ir.ui.view">
+        <field name="name">npo.administrative.province.form</field>
+        <field name="model">npo.administrative.province</field>
+        <field name="arch" type="xml">
+            <form string="Provinsi">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Nama Provinsi"/>
+                        <h1><field name="name" placeholder="Nama Provinsi, contoh: DKI Jakarta"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="regency_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Daftar Kabupaten / Kota" name="regencies">
+                            <field name="regency_ids">
+                                <list editable="bottom">
+                                    <field name="code"/>
+                                    <field name="type"/>
+                                    <field name="name"/>
+                                    <field name="district_count"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_npo_administrative_province" model="ir.actions.act_window">
+        <field name="name">Provinsi Kemendagri</field>
+        <field name="res_model">npo.administrative.province</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- REGENCY -->
+    <record id="view_npo_administrative_regency_tree" model="ir.ui.view">
+        <field name="name">npo.administrative.regency.list</field>
+        <field name="model">npo.administrative.regency</field>
+        <field name="arch" type="xml">
+            <list string="Daftar Kabupaten / Kota">
+                <field name="code"/>
+                <field name="type"/>
+                <field name="name"/>
+                <field name="province_id"/>
+                <field name="district_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_npo_administrative_regency_form" model="ir.ui.view">
+        <field name="name">npo.administrative.regency.form</field>
+        <field name="model">npo.administrative.regency</field>
+        <field name="arch" type="xml">
+            <form string="Kabupaten / Kota">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="province_id"/>
+                            <field name="type"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="code"/>
+                            <field name="district_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Daftar Kecamatan" name="districts">
+                            <field name="district_ids">
+                                <list editable="bottom">
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="village_count"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_npo_administrative_regency" model="ir.actions.act_window">
+        <field name="name">Kabupaten / Kota</field>
+        <field name="res_model">npo.administrative.regency</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- DISTRICT -->
+    <record id="view_npo_administrative_district_tree" model="ir.ui.view">
+        <field name="name">npo.administrative.district.list</field>
+        <field name="model">npo.administrative.district</field>
+        <field name="arch" type="xml">
+            <list string="Daftar Kecamatan">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="regency_id"/>
+                <field name="province_id"/>
+                <field name="village_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_npo_administrative_district_form" model="ir.ui.view">
+        <field name="name">npo.administrative.district.form</field>
+        <field name="model">npo.administrative.district</field>
+        <field name="arch" type="xml">
+            <form string="Kecamatan">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                        </group>
+                        <group>
+                            <field name="regency_id"/>
+                            <field name="province_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Daftar Kelurahan / Desa" name="villages">
+                            <field name="village_ids">
+                                <list editable="bottom">
+                                    <field name="code"/>
+                                    <field name="type"/>
+                                    <field name="name"/>
+                                    <field name="postal_code"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_npo_administrative_district" model="ir.actions.act_window">
+        <field name="name">Kecamatan</field>
+        <field name="res_model">npo.administrative.district</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- VILLAGE -->
+    <record id="view_npo_administrative_village_tree" model="ir.ui.view">
+        <field name="name">npo.administrative.village.list</field>
+        <field name="model">npo.administrative.village</field>
+        <field name="arch" type="xml">
+            <list string="Daftar Desa / Kelurahan">
+                <field name="code"/>
+                <field name="type"/>
+                <field name="name"/>
+                <field name="district_id"/>
+                <field name="regency_id"/>
+                <field name="province_id"/>
+                <field name="postal_code"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_npo_administrative_village_form" model="ir.ui.view">
+        <field name="name">npo.administrative.village.form</field>
+        <field name="model">npo.administrative.village</field>
+        <field name="arch" type="xml">
+            <form string="Desa / Kelurahan">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="type"/>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="postal_code"/>
+                        </group>
+                        <group>
+                            <field name="district_id"/>
+                            <field name="regency_id"/>
+                            <field name="province_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_npo_administrative_village" model="ir.actions.act_window">
+        <field name="name">Desa / Kelurahan</field>
+        <field name="res_model">npo.administrative.village</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

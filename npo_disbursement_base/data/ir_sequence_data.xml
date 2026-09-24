@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- SEQUENCE PENGAJUAN PENYALURAN -->
+    <record id="seq_npo_disbursement_request" model="ir.sequence">
+        <field name="name">Nomor Pengajuan Penyaluran</field>
+        <field name="code">npo.disbursement.request.sequence</field>
+        <field name="prefix">DSB/%(range_year)s/%(range_month)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- SEQUENCE BERITA ACARA SERAH TERIMA (BAST) -->
+    <record id="seq_npo_disbursement_bast" model="ir.sequence">
+        <field name="name">Nomor Berita Acara Serah Terima (BAST)</field>
+        <field name="code">npo.disbursement.bast.sequence</field>
+        <field name="prefix">BAST/%(range_year)s/%(range_month)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- SEQUENCE KUITANSI RESMI -->
+    <record id="seq_npo_disbursement_receipt" model="ir.sequence">
+        <field name="name">Nomor Kuitansi Tanda Terima</field>
+        <field name="code">npo.disbursement.receipt.sequence</field>
+        <field name="prefix">KW/%(range_year)s/%(range_month)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

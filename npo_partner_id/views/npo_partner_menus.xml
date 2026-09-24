@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Top-level Menu NPO -->
+    <menuitem id="menu_npo_root"
+              name="Filantropi &amp; NPO"
+              sequence="30"
+              web_icon="npo_partner_id,static/description/icon.png"/>
+
+    <!-- Konfigurasi Submenu -->
+    <menuitem id="menu_npo_config"
+              name="Konfigurasi"
+              parent="menu_npo_root"
+              sequence="100"/>
+
+    <menuitem id="menu_npo_administrative_parent"
+              name="Wilayah Administrasi RI"
+              parent="menu_npo_config"
+              sequence="10"/>
+
+    <menuitem id="menu_npo_administrative_province"
+              name="Provinsi"
+              parent="menu_npo_administrative_parent"
+              action="action_npo_administrative_province"
+              sequence="10"/>
+
+    <menuitem id="menu_npo_administrative_regency"
+              name="Kabupaten / Kota"
+              parent="menu_npo_administrative_parent"
+              action="action_npo_administrative_regency"
+              sequence="20"/>
+
+    <menuitem id="menu_npo_administrative_district"
+              name="Kecamatan"
+              parent="menu_npo_administrative_parent"
+              action="action_npo_administrative_district"
+              sequence="30"/>
+
+    <menuitem id="menu_npo_administrative_village"
+              name="Kelurahan / Desa"
+              parent="menu_npo_administrative_parent"
+              action="action_npo_administrative_village"
+              sequence="40"/>
+
+    <menuitem id="menu_npo_partner_occupation"
+              name="Master Profesi"
+              parent="menu_npo_config"
+              action="action_npo_partner_occupation"
+              sequence="20"/>
+</odoo>

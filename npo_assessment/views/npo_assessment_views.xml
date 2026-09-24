@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_npo_assessment_tree" model="ir.ui.view">
+        <field name="name">npo.assessment.list</field>
+        <field name="model">npo.assessment</field>
+        <field name="arch" type="xml">
+            <list string="Daftar Asesmen Kelayakan Mustahik" decoration-info="state == 'draft'" decoration-warning="state == 'submitted'" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="nik"/>
+                <field name="assessment_date"/>
+                <field name="surveyor_id"/>
+                <field name="total_score" widget="badge" decoration-danger="total_score &lt;= 30" decoration-warning="total_score &gt; 30 and total_score &lt;= 55" decoration-success="total_score &gt; 55"/>
+                <field name="poverty_classification"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_npo_assessment_form" model="ir.ui.view">
+        <field name="name">npo.assessment.form</field>
+        <field name="model">npo.assessment</field>
+        <field name="arch" type="xml">
+            <form string="Asesmen Kelayakan Mustahik">
+                <header>
+                    <button name="action_load_default_criteria" string="Muat Ulang Indikator" type="object" invisible="state != 'draft'" class="btn-secondary"/>
+                    <button name="action_submit" string="Ajukan Verifikasi" type="object" invisible="state != 'draft'" class="btn-primary"/>
+                    <button name="action_verify" string="Verifikasi" type="object" invisible="state != 'submitted'" class="btn-primary" groups="npo_partner_id.group_npo_manager"/>
+                    <button name="action_approve" string="Setujui Layak" type="object" invisible="state != 'verified'" class="btn-success" groups="npo_partner_id.group_npo_manager"/>
+                    <button name="action_reject" string="Tolak / Tidak Layak" type="object" invisible="state in ('draft', 'approved', 'rejected')" class="btn-danger" groups="npo_partner_id.group_npo_manager"/>
+                    <button name="action_draft" string="Set ke Draf" type="object" invisible="state not in ('rejected', 'approved')" class="btn-secondary" groups="npo_partner_id.group_npo_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,verified,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Informasi Calon Penerima Manfaat">
+                            <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="nik"/>
+                            <field name="assessment_type" readonly="state != 'draft'"/>
+                            <field name="assessment_date" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Hasil &amp; Verifikasi">
+                            <field name="surveyor_id" readonly="state != 'draft'"/>
+                            <field name="total_score" widget="progressbar"/>
+                            <field name="poverty_classification" widget="badge"/>
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                            <field name="approval_date" invisible="not approval_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Parameter Penilaian Asesmen" name="lines">
+                            <field name="line_ids" readonly="state in ('approved', 'rejected')">
+                                <list editable="bottom">
+                                    <field name="category_id" readonly="1"/>
+                                    <field name="criterion_id" readonly="1"/>
+                                    <field name="option_id"/>
+                                    <field name="weight"/>
+                                    <field name="score"/>
+                                    <field name="notes" placeholder="Catatan kondisi lapangan..."/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Observasi &amp; Rekomendasi" name="summary">
+                            <group>
+                                <field name="survey_summary" placeholder="Tuliskan temuan fisik, foto rumah, kondisi lingkungan, atau fakta khusus..."/>
+                                <field name="recommendation" placeholder="Rekomendasi jenis bantuan: Bantuan Sembako, Modal Usaha, Biaya Berobat, dll..."/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_npo_assessment_filter" model="ir.ui.view">
+        <field name="name">npo.assessment.search</field>
+        <field name="model">npo.assessment</field>
+        <field name="arch" type="xml">
+            <search string="Cari Asesmen">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="nik"/>
+                <field name="surveyor_id"/>
+                <filter string="Draf" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Diajukan" name="submitted" domain="[('state', '=', 'submitted')]"/>
+                <filter string="Disetujui Layak" name="approved" domain="[('state', '=', 'approved')]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Klasifikasi" name="group_poverty" context="{'group_by': 'poverty_classification'}"/>
+                    <filter string="Surveyor" name="group_surveyor" context="{'group_by': 'surveyor_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_npo_assessment" model="ir.actions.act_window">
+        <field name="name">Asesmen Kelayakan Mustahik</field>
+        <field name="res_model">npo.assessment</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_submitted': 1}</field>
+    </record>
+</odoo>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Disbursement Submenu -->
+    <menuitem id="menu_npo_disbursement_root"
+              name="Penyaluran Program"
+              parent="npo_partner_id.menu_npo_root"
+              sequence="30"/>
+
+    <menuitem id="menu_npo_disbursement_action"
+              name="Realisasi Penyaluran"
+              parent="menu_npo_disbursement_root"
+              action="action_npo_disbursement"
+              sequence="10"/>
+
+    <menuitem id="menu_npo_disbursement_program_action"
+              name="Program Bantuan &amp; Berdaya"
+              parent="menu_npo_disbursement_root"
+              action="action_npo_disbursement_program"
+              sequence="20"/>
+</odoo>

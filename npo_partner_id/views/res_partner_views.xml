@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_npo_inherit" model="ir.ui.view">
+        <field name="name">res.partner.form.npo.inherit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <!-- Add NPO flags to header or top section -->
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <div class="o_row mb-2">
+                    <span class="badge rounded-pill text-bg-primary me-2" invisible="not is_npo_beneficiary">
+                        Penerima Manfaat NPO
+                    </span>
+                    <field name="is_npo_beneficiary" widget="boolean_toggle" class="me-2"/>
+                    <label for="is_npo_beneficiary" class="fw-bold"/>
+                </div>
+            </xpath>
+
+            <!-- Indonesian Address Extension -->
+            <xpath expr="//div[hasclass('o_address_format')]" position="replace">
+                <div class="o_address_format">
+                    <field name="street" placeholder="Jalan / Gang / Blok / No. Rumah" class="o_address_street"/>
+                    <div class="o_row">
+                        <field name="rt" placeholder="RT (001)" style="width: 48%; margin-right: 4%;"/>
+                        <field name="rw" placeholder="RW (002)" style="width: 48%;"/>
+                    </div>
+                    <field name="province_id" placeholder="Pilih Provinsi..." options="{'no_open': True, 'no_create': True}"/>
+                    <field name="regency_id" placeholder="Pilih Kabupaten/Kota..." options="{'no_open': True, 'no_create': True}"/>
+                    <field name="district_id" placeholder="Pilih Kecamatan..." options="{'no_open': True, 'no_create': True}"/>
+                    <field name="village_id" placeholder="Pilih Kelurahan/Desa..." options="{'no_open': True, 'no_create': True}"/>
+                    <div class="o_row">
+                        <field name="postal_code" placeholder="Kode Pos" style="width: 48%; margin-right: 4%;"/>
+                        <field name="country_id" placeholder="Negara" class="o_address_country" options="{'no_open': True, 'no_create': True}"/>
+                    </div>
+                </div>
+            </xpath>
+
+            <!-- Notebook tabs for NPO Social & Demographic Profile -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Profil Kependudukan &amp; Sosial" name="npo_social_profile">
+                    <group>
+                        <group string="Identitas Kependudukan (Dukcapil / Kemenkeu)">
+                            <field name="id_type"/>
+                            <field name="nik" placeholder="16 digit NIK KTP"/>
+                            <field name="kk_number" placeholder="16 digit Nomor Kartu Keluarga"/>
+                            <field name="npwp" placeholder="15/16 digit NPWP"/>
+                            <field name="nib" invisible="is_company == False" placeholder="13 digit NIB"/>
+                        </group>
+                        <group string="Demografi &amp; Status Personal">
+                            <field name="gender" invisible="is_company == True"/>
+                            <label for="birth_place" string="Kelahiran" invisible="is_company == True"/>
+                            <div class="o_row" invisible="is_company == True">
+                                <field name="birth_place" placeholder="Tempat Lahir"/>
+                                <field name="birth_date"/>
+                            </div>
+                            <field name="age" invisible="is_company == True"/>
+                            <field name="religion" invisible="is_company == True"/>
+                            <field name="blood_type" invisible="is_company == True"/>
+                            <field name="marital_status" invisible="is_company == True"/>
+                            <field name="last_education" invisible="is_company == True"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Ekonomi &amp; Pekerjaan">
+                            <field name="occupation_id"/>
+                            <field name="occupation_description"/>
+                            <field name="monthly_income"/>
+                            <field name="monthly_expense"/>
+                        </group>
+                        <group string="Susunan Keluarga">
+                            <field name="family_role" invisible="is_company == True"/>
+                            <field name="head_of_family_id" invisible="family_role == 'head' or is_company == True"/>
+                            <field name="dependent_count" invisible="is_company == True"/>
+                        </group>
+                    </group>
+                    <group string="Alamat Terstandarisasi Kemendagri">
+                        <field name="full_administrative_address" readonly="1" nolabel="1"/>
+                    </group>
+                    <field name="family_member_ids" invisible="family_role != 'head' or is_company == True">
+                        <list editable="bottom">
+                            <field name="name"/>
+                            <field name="family_role"/>
+                            <field name="gender"/>
+                            <field name="age"/>
+                            <field name="nik"/>
+                            <field name="last_education"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Filter for Beneficiaries -->
+    <record id="view_res_partner_filter_npo_inherit" model="ir.ui.view">
+        <field name="name">res.partner.select.npo.inherit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='type_person']" position="after">
+                <filter string="Penerima Manfaat NPO" name="npo_beneficiary" domain="[('is_npo_beneficiary', '=', True)]"/>
+            </xpath>
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="nik"/>
+                <field name="kk_number"/>
+                <field name="province_id"/>
+                <field name="regency_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

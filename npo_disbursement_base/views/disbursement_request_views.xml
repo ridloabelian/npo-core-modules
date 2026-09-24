@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- FORM VIEW NPO DISBURSEMENT REQUEST -->
+    <record id="view_npo_disbursement_request_form" model="ir.ui.view">
+        <field name="name">npo.disbursement.request.form</field>
+        <field name="model">npo.disbursement.request</field>
+        <field name="arch" type="xml">
+            <form string="Pengajuan &amp; Penyaluran Manfaat">
+                <header>
+                    <button name="action_verify"
+                            type="object"
+                            string="Verifikasi Lapangan"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_approve"
+                            type="object"
+                            string="Persetujuan Komite"
+                            class="btn-success"
+                            groups="npo_partner_id.group_npo_manager"
+                            invisible="state != 'survey_verified'"/>
+                    <button name="action_ready_to_pay"
+                            type="object"
+                            string="Siapkan Penyaluran"
+                            class="btn-primary"
+                            groups="npo_partner_id.group_npo_user,npo_partner_id.group_npo_manager"
+                            invisible="state != 'committee_approved'"/>
+                    <button name="action_disburse"
+                            type="object"
+                            string="Eksekusi Penyaluran (Selesai)"
+                            class="btn-success"
+                            groups="npo_partner_id.group_npo_manager,npo_partner_id.group_npo_user"
+                            invisible="state != 'ready_to_pay'"/>
+                    <button name="action_print_bast"
+                            type="object"
+                            string="Cetak BAST (PDF)"
+                            class="btn-secondary"
+                            invisible="state != 'done'"/>
+                    <button name="action_print_receipt"
+                            type="object"
+                            string="Cetak Kuitansi (PDF)"
+                            class="btn-secondary"
+                            invisible="state != 'done'"/>
+                    <button name="action_cancel"
+                            type="object"
+                            string="Batalkan"
+                            invisible="state in ('done', 'cancelled')"/>
+                    <button name="action_reset_draft"
+                            type="object"
+                            string="Setel ke Draft"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,survey_verified,committee_approved,ready_to_pay,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <span class="o_form_label">Nomor Permohonan Penyaluran</span>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Identitas Penerima Manfaat">
+                            <field name="partner_id" options="{'no_quick_create': True}" readonly="state != 'draft'"/>
+                            <field name="partner_nik"/>
+                            <field name="partner_kk"/>
+                            <field name="partner_phone"/>
+                            <field name="partner_address"/>
+                        </group>
+                        <group string="Program &amp; Asas Penyaluran">
+                            <field name="program_id" options="{'no_create': True}" readonly="state != 'draft'"/>
+                            <field name="assessment_id" options="{'no_create': True}" readonly="state != 'draft'"/>
+                            <field name="assessment_score" invisible="not assessment_id"/>
+                            <field name="assessment_decile" invisible="not assessment_id"/>
+                            <field name="request_date" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+
+                    <group string="Skema &amp; Nominal Bantuan">
+                        <group>
+                            <field name="disbursement_type" widget="radio" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="amount" widget="monetary" readonly="state in ('done', 'cancelled')"/>
+                        </group>
+                        <group>
+                            <field name="amount_in_words" class="font-italic text-primary"/>
+                            <div invisible="disbursement_type != 'transfer'" class="border p-2 rounded bg-light">
+                                <span class="font-weight-bold">Rekening Penerima:</span>
+                                <field name="bank_name" placeholder="Nama Bank (cth: BSI / Mandiri / BRI)"/>
+                                <field name="bank_account_number" placeholder="Nomor Rekening"/>
+                                <field name="bank_account_holder" placeholder="Atas Nama"/>
+                            </div>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <!-- TAB 1: RINCIAN KOMODITAS BARANG -->
+                        <page string="Rincian Komoditas / Sembako" name="page_lines" invisible="disbursement_type != 'goods'">
+                            <field name="line_ids" readonly="state in ('done', 'cancelled')">
+                                <list editable="bottom">
+                                    <field name="name" string="Nama Barang / Komoditas"/>
+                                    <field name="quantity" string="Qty"/>
+                                    <field name="uom" string="Satuan"/>
+                                    <field name="currency_id" invisible="1"/>
+                                    <field name="unit_price" string="Harga Satuan" widget="monetary"/>
+                                    <field name="subtotal" string="Subtotal" widget="monetary"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- TAB 2: LEGALITAS & SERAH TERIMA (BAST) -->
+                        <page string="Legalitas &amp; Dokumen Serah Terima (BAST)" name="page_bast">
+                            <group>
+                                <group string="Nomor Registrasi Legal">
+                                    <field name="bast_number"/>
+                                    <field name="receipt_number"/>
+                                    <field name="disbursement_date" readonly="state == 'done'"/>
+                                    <field name="disbursed_by"/>
+                                </group>
+                                <group string="Saksi Serah Terima Lapangan">
+                                    <field name="witness_name" placeholder="Nama Ketua RT / Tokoh Warga..."/>
+                                    <field name="witness_role"/>
+                                    <field name="payment_proof" widget="image" class="oe_avatar" options="{'preview_image': 'payment_proof', 'size': [90, 90]}"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <!-- TAB 3: AUDIT VERIFIKASI & APPROVAL -->
+                        <page string="Jejak Verifikasi &amp; Approval" name="page_audit">
+                            <group>
+                                <group string="Verifikasi Lapangan">
+                                    <field name="verified_by"/>
+                                    <field name="verified_date"/>
+                                    <field name="verification_notes" placeholder="Hasil telaah kondisi lapangan dan keabsahan berkas..."/>
+                                </group>
+                                <group string="Persetujuan Komite Penyaluran">
+                                    <field name="approved_by"/>
+                                    <field name="approved_date"/>
+                                    <field name="committee_notes" placeholder="Rekomendasi dan persetujuan pleno komite bantuan..."/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- LIST VIEW NPO DISBURSEMENT REQUEST -->
+    <record id="view_npo_disbursement_request_list" model="ir.ui.view">
+        <field name="name">npo.disbursement.request.list</field>
+        <field name="model">npo.disbursement.request</field>
+        <field name="arch" type="xml">
+            <list string="Daftar Penyaluran Manfaat" decoration-muted="state == 'cancelled'" decoration-success="state == 'done'">
+                <field name="name"/>
+                <field name="partner_id" string="Penerima Manfaat"/>
+                <field name="partner_nik" string="NIK"/>
+                <field name="program_id" string="Program"/>
+                <field name="disbursement_type" string="Bentuk"/>
+                <field name="amount" widget="monetary" string="Nominal"/>
+                <field name="request_date"/>
+                <field name="bast_number" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state in ('survey_verified', 'committee_approved')"
+                       decoration-primary="state == 'ready_to_pay'"
+                       decoration-success="state == 'done'"
+                       decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- SEARCH VIEW NPO DISBURSEMENT REQUEST -->
+    <record id="view_npo_disbursement_request_search" model="ir.ui.view">
+        <field name="name">npo.disbursement.request.search</field>
+        <field name="model">npo.disbursement.request</field>
+        <field name="arch" type="xml">
+            <search string="Cari Penyaluran">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="partner_nik"/>
+                <field name="bast_number"/>
+                <field name="program_id"/>
+                <filter string="Pengajuan Baru (Draft)" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Menunggu Approval Komite" name="filter_to_approve" domain="[('state', '=', 'survey_verified')]"/>
+                <filter string="Siap Salur (Ready to Pay)" name="filter_ready" domain="[('state', '=', 'ready_to_pay')]"/>
+                <filter string="Tersalurkan (Selesai)" name="filter_done" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter string="Bantuan Tunai" name="filter_cash" domain="[('disbursement_type', '=', 'cash')]"/>
+                <filter string="Bantuan Sembako / Natura" name="filter_goods" domain="[('disbursement_type', '=', 'goods')]"/>
+                <filter string="Transfer Bank" name="filter_transfer" domain="[('disbursement_type', '=', 'transfer')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Program Penyaluran" name="group_program" context="{'group_by': 'program_id'}"/>
+                    <filter string="Status Alur" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Bentuk Penyaluran" name="group_type" context="{'group_by': 'disbursement_type'}"/>
+                    <filter string="Bulan Penyaluran" name="group_date" context="{'group_by': 'request_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ACTION NPO DISBURSEMENT REQUEST -->
+    <record id="action_npo_disbursement_request_all" model="ir.actions.act_window">
+        <field name="name">Permohonan Penyaluran Manfaat</field>
+        <field name="res_model">npo.disbursement.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Buat Permohonan Penyaluran Bantuan / Manfaat Baru
+            </p>
+            <p>
+                Kelola penyaluran bantuan sosial dengan alur berjenjang (Draft -> Verifikasi Lapangan -> Approval Komite -> Siap Salur -> Done).
+            </p>
+        </field>
+    </record>
+</odoo>

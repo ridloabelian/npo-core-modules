@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- SUBMENU PENYALURAN MANFAAT -->
+    <menuitem id="menu_npo_disbursement_root"
+              name="Penyaluran Manfaat"
+              parent="npo_partner_id.menu_npo_root"
+              sequence="30"/>
+
+    <menuitem id="menu_npo_disbursement_all"
+              name="Semua Penyaluran"
+              parent="menu_npo_disbursement_root"
+              action="action_npo_disbursement_request_all"
+              sequence="10"/>
+
+    <!-- MASTER PROGRAM -->
+    <menuitem id="menu_npo_program_config"
+              name="Program Penyaluran"
+              parent="npo_partner_id.menu_npo_configuration_root"
+              action="action_npo_disbursement_program"
+              sequence="40"/>
+</odoo>

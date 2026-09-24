@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- SUBMENU ASESMEN & SURVEI -->
+    <menuitem id="menu_npo_assessment_root"
+              name="Asesmen &amp; Survei"
+              parent="npo_partner_id.menu_npo_root"
+              sequence="20"/>
+
+    <menuitem id="menu_npo_assessment_all"
+              name="Semua Asesmen Kemiskinan"
+              parent="menu_npo_assessment_root"
+              action="action_npo_assessment_all"
+              sequence="10"/>
+
+    <!-- KONFIGURASI PARAMETER -->
+    <menuitem id="menu_npo_config_assessment"
+              name="Parameter Asesmen Kemiskinan"
+              parent="npo_partner_id.menu_npo_configuration_root"
+              sequence="30"/>
+
+    <menuitem id="menu_npo_config_assessment_cat"
+              name="Kategori Penilaian"
+              parent="menu_npo_config_assessment"
+              action="action_assessment_category"
+              sequence="10"/>
+
+    <menuitem id="menu_npo_config_assessment_crit"
+              name="Indikator &amp; Skor Parameter"
+              parent="menu_npo_config_assessment"
+              action="action_assessment_criterion"
+              sequence="20"/>
+</odoo>

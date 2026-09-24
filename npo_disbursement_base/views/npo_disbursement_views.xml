@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_npo_disbursement_tree" model="ir.ui.view">
+        <field name="name">npo.disbursement.list</field>
+        <field name="model">npo.disbursement</field>
+        <field name="arch" type="xml">
+            <list string="Daftar Penyaluran Bantuan NPO" decoration-info="state == 'draft'" decoration-warning="state == 'submitted'" decoration-success="state == 'disbursed'" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="program_id"/>
+                <field name="program_nature"/>
+                <field name="disbursement_date"/>
+                <field name="disbursement_type"/>
+                <field name="total_beneficiaries"/>
+                <field name="total_amount"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_npo_disbursement_form" model="ir.ui.view">
+        <field name="name">npo.disbursement.form</field>
+        <field name="model">npo.disbursement</field>
+        <field name="arch" type="xml">
+            <form string="Penyaluran Bantuan NPO">
+                <header>
+                    <button name="action_submit" string="Ajukan Persetujuan" type="object" invisible="state != 'draft'" class="btn-primary"/>
+                    <button name="action_approve" string="Setujui Penyaluran" type="object" invisible="state != 'submitted'" class="btn-success" groups="npo_partner_id.group_npo_manager"/>
+                    <button name="action_disburse" string="Realisasikan / Cairkan" type="object" invisible="state != 'approved'" class="btn-primary" groups="npo_partner_id.group_npo_manager"/>
+                    <button name="action_cancel" string="Batalkan" type="object" invisible="state in ('cancelled', 'disbursed')" class="btn-danger" groups="npo_partner_id.group_npo_manager"/>
+                    <button name="action_draft" string="Set ke Draf" type="object" invisible="state != 'cancelled'" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,disbursed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Program &amp; Operasional">
+                            <field name="program_id" readonly="state != 'draft'"/>
+                            <field name="program_nature"/>
+                            <field name="disbursement_date" readonly="state != 'draft'"/>
+                            <field name="disbursement_type" readonly="state != 'draft'"/>
+                            <field name="responsible_user_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Statistik &amp; Nominal">
+                            <field name="total_beneficiaries"/>
+                            <field name="total_amount" widget="monetary"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                            <field name="approval_date" invisible="not approval_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Daftar Penerima Manfaat" name="beneficiaries">
+                            <field name="line_ids" readonly="state in ('disbursed', 'cancelled')">
+                                <list editable="bottom">
+                                    <field name="partner_id"/>
+                                    <field name="nik"/>
+                                    <field name="assessment_id"/>
+                                    <field name="description"/>
+                                    <field name="currency_id" invisible="1"/>
+                                    <field name="amount" sum="Total Nominal"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Laporan &amp; Catatan Lapangan" name="notes">
+                            <field name="notes" placeholder="Catatan proses penyaluran, dokumentasi serah terima, hambatan lapangan..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_npo_disbursement" model="ir.actions.act_window">
+        <field name="name">Penyaluran Bantuan</field>
+        <field name="res_model">npo.disbursement</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

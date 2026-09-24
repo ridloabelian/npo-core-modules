@@ -1,0 +1,415 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- ===================================================================== -->
+    <!-- KATEGORI 1: KONDISI FISIK RUMAH & TEMPAT TINGGAL (BOBOT: 25%)        -->
+    <!-- ===================================================================== -->
+    <record id="cat_perumahan" model="npo.assessment.category">
+        <field name="name">Kondisi Fisik Rumah &amp; Tempat Tinggal</field>
+        <field name="code">HOUSE</field>
+        <field name="weight">25.0</field>
+        <field name="sequence">10</field>
+        <field name="description">Penilaian kelayakan fisik bangunan tempat tinggal: jenis lantai, dinding, atap, dan status kepemilikan.</field>
+    </record>
+
+    <!-- Kriteria 1.1: Jenis Lantai -->
+    <record id="crit_lantai" model="npo.assessment.criterion">
+        <field name="category_id" ref="cat_perumahan"/>
+        <field name="name">Jenis Lantai Terluas</field>
+        <field name="code">HOUSE-FLOOR</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="opt_lantai_tanah" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_lantai"/>
+        <field name="name">Tanah / Bambu Anyaman Rapuh</field>
+        <field name="score">100.0</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="opt_lantai_semen" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_lantai"/>
+        <field name="name">Semen Kasar / Papan Kayu Sederhana</field>
+        <field name="score">65.0</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="opt_lantai_keramik_biasa" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_lantai"/>
+        <field name="name">Keramik Polos Sederhana</field>
+        <field name="score">25.0</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="opt_lantai_granit" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_lantai"/>
+        <field name="name">Granit / Marmer / Keramik Mewah</field>
+        <field name="score">0.0</field>
+        <field name="sequence">40</field>
+    </record>
+
+    <!-- Kriteria 1.2: Jenis Dinding -->
+    <record id="crit_dinding" model="npo.assessment.criterion">
+        <field name="category_id" ref="cat_perumahan"/>
+        <field name="name">Jenis Dinding Terluas</field>
+        <field name="code">HOUSE-WALL</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="opt_dinding_bambu" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_dinding"/>
+        <field name="name">Bambu Anyaman / Rumbia / Kardus / Terpal</field>
+        <field name="score">100.0</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="opt_dinding_kayu" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_dinding"/>
+        <field name="name">Papan Kayu Renggang / Kalsiboard Bekas</field>
+        <field name="score">70.0</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="opt_dinding_plester_belum" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_dinding"/>
+        <field name="name">Bata / Batako Belum Diplester</field>
+        <field name="score">40.0</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="opt_dinding_tembok_bagus" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_dinding"/>
+        <field name="name">Tembok Permanen Diplester &amp; Dicat Baik</field>
+        <field name="score">0.0</field>
+        <field name="sequence">40</field>
+    </record>
+
+    <!-- Kriteria 1.3: Jenis Atap -->
+    <record id="crit_atap" model="npo.assessment.criterion">
+        <field name="category_id" ref="cat_perumahan"/>
+        <field name="name">Kondisi &amp; Jenis Atap Rumah</field>
+        <field name="code">HOUSE-ROOF</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="opt_atap_rumbia" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_atap"/>
+        <field name="name">Daun / Rumbia / Ijuk / Bocor Parah</field>
+        <field name="score">100.0</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="opt_atap_seng_karat" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_atap"/>
+        <field name="name">Seng / Asbes Berkarat &amp; Sering Bocor</field>
+        <field name="score">75.0</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="opt_atap_genteng_biasa" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_atap"/>
+        <field name="name">Genteng Tanah Liat Layak Pakai</field>
+        <field name="score">30.0</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="opt_atap_genteng_beton" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_atap"/>
+        <field name="name">Genteng Keramik / Beton / Dak Cor Permanen</field>
+        <field name="score">0.0</field>
+        <field name="sequence">40</field>
+    </record>
+
+    <!-- Kriteria 1.4: Status Kepemilikan Rumah -->
+    <record id="crit_status_rumah" model="npo.assessment.criterion">
+        <field name="category_id" ref="cat_perumahan"/>
+        <field name="name">Status Kepemilikan Tempat Tinggal</field>
+        <field name="code">HOUSE-STATUS</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="opt_rumah_numpang" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_status_rumah"/>
+        <field name="name">Menumpang / Tanah Sengketa / Bantaran Sungai</field>
+        <field name="score">100.0</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="opt_rumah_kontrak" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_status_rumah"/>
+        <field name="name">Sewa / Kontrak Petakan Kecil</field>
+        <field name="score">65.0</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="opt_rumah_keluarga" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_status_rumah"/>
+        <field name="name">Milik Orang Tua / Waris Belum Bagi</field>
+        <field name="score">35.0</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="opt_rumah_sendiri" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_status_rumah"/>
+        <field name="name">Milik Sendiri Bersertifikat</field>
+        <field name="score">0.0</field>
+        <field name="sequence">40</field>
+    </record>
+
+    <!-- ===================================================================== -->
+    <!-- KATEGORI 2: ENERGI, SANITASI & AIR BERSIH (BOBOT: 20%)                -->
+    <!-- ===================================================================== -->
+    <record id="cat_fasilitas" model="npo.assessment.category">
+        <field name="name">Energi, Sanitasi &amp; Air Bersih</field>
+        <field name="code">FACILITIES</field>
+        <field name="weight">20.0</field>
+        <field name="sequence">20</field>
+        <field name="description">Observasi ketersediaan daya listrik PLN, sumber air minum, dan fasilitas jamban/MCK.</field>
+    </record>
+
+    <!-- Kriteria 2.1: Daya Listrik -->
+    <record id="crit_listrik" model="npo.assessment.criterion">
+        <field name="category_id" ref="cat_fasilitas"/>
+        <field name="name">Sumber Penerangan &amp; Daya Listrik</field>
+        <field name="code">ELEC-POWER</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="opt_listrik_tanpa" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_listrik"/>
+        <field name="name">Tanpa Listrik / Lampu Minyak / Lilin</field>
+        <field name="score">100.0</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="opt_listrik_numpang" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_listrik"/>
+        <field name="name">Menumpang Tetangga / Non-PLN</field>
+        <field name="score">80.0</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="opt_listrik_450" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_listrik"/>
+        <field name="name">PLN 450 VA Bersubsidi</field>
+        <field name="score">50.0</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="opt_listrik_900" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_listrik"/>
+        <field name="name">PLN 900 VA</field>
+        <field name="score">25.0</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="opt_listrik_1300_plus" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_listrik"/>
+        <field name="name">PLN 1300 VA ke atas</field>
+        <field name="score">0.0</field>
+        <field name="sequence">50</field>
+    </record>
+
+    <!-- Kriteria 2.2: Sumber Air Minum -->
+    <record id="crit_air" model="npo.assessment.criterion">
+        <field name="category_id" ref="cat_fasilitas"/>
+        <field name="name">Sumber Air Minum Sehari-hari</field>
+        <field name="code">WATER-SRC</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="opt_air_sungai" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_air"/>
+        <field name="name">Sungai / Mata Air Terbuka / Tadah Hujan</field>
+        <field name="score">100.0</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="opt_air_sumur_gali" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_air"/>
+        <field name="name">Sumur Gali Tak Terlindung / Berbau / Keruh</field>
+        <field name="score">75.0</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="opt_air_pompa" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_air"/>
+        <field name="name">Sumur Pompa / Bor Terlindung</field>
+        <field name="score">30.0</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="opt_air_pdam" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_air"/>
+        <field name="name">PDAM / Air Kemasan Bermerk</field>
+        <field name="score">0.0</field>
+        <field name="sequence">40</field>
+    </record>
+
+    <!-- Kriteria 2.3: Fasilitas Sanitasi / BAB -->
+    <record id="crit_sanitasi" model="npo.assessment.criterion">
+        <field name="category_id" ref="cat_fasilitas"/>
+        <field name="name">Fasilitas Buang Air Besar (Jamban)</field>
+        <field name="code">SANITATION</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="opt_sanitasi_sungai" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_sanitasi"/>
+        <field name="name">Tidak Ada / BABS (Sungai, Kolam, Kebun)</field>
+        <field name="score">100.0</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="opt_sanitasi_mck_umum" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_sanitasi"/>
+        <field name="name">MCK Umum / Bersama / Jamban Helikopter</field>
+        <field name="score">65.0</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="opt_sanitasi_pribadi_biasa" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_sanitasi"/>
+        <field name="name">Jamban Sendiri Tanpa Tangki Septik Kedap</field>
+        <field name="score">35.0</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="opt_sanitasi_septic" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_sanitasi"/>
+        <field name="name">Jamban Sendiri dengan Tangki Septik (SPAL)</field>
+        <field name="score">0.0</field>
+        <field name="sequence">40</field>
+    </record>
+
+    <!-- ===================================================================== -->
+    <!-- KATEGORI 3: EKONOMI, PENDAPATAN & BEBAN KELUARGA (BOBOT: 25%)         -->
+    <!-- ===================================================================== -->
+    <record id="cat_ekonomi" model="npo.assessment.category">
+        <field name="name">Ekonomi, Pendapatan &amp; Tanggungan</field>
+        <field name="code">ECONOMY</field>
+        <field name="weight">25.0</field>
+        <field name="sequence">30</field>
+        <field name="description">Kondisi kemampuan finansial per kapita dan beban tanggungan anak sekolah/lansia.</field>
+    </record>
+
+    <!-- Kriteria 3.1: Pendapatan Per Kapita -->
+    <record id="crit_pendapatan" model="npo.assessment.criterion">
+        <field name="category_id" ref="cat_ekonomi"/>
+        <field name="name">Pendapatan Rata-rata Per Kapita / Bulan</field>
+        <field name="code">INCOME-CAPITA</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="opt_pendapatan_ekstrem" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_pendapatan"/>
+        <field name="name">&lt; Rp 400.000 / orang (Kemiskinan Ekstrem)</field>
+        <field name="score">100.0</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="opt_pendapatan_miskin" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_pendapatan"/>
+        <field name="name">Rp 400.000 - Rp 700.000 / orang (Miskin)</field>
+        <field name="score">75.0</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="opt_pendapatan_rentan" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_pendapatan"/>
+        <field name="name">Rp 700.000 - Rp 1.200.000 / orang (Rentan)</field>
+        <field name="score">40.0</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="opt_pendapatan_cukup" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_pendapatan"/>
+        <field name="name">&gt; Rp 1.200.000 / orang (Mampu / Mandiri)</field>
+        <field name="score">5.0</field>
+        <field name="sequence">40</field>
+    </record>
+
+    <!-- Kriteria 3.2: Jumlah Tanggungan -->
+    <record id="crit_tanggungan" model="npo.assessment.criterion">
+        <field name="category_id" ref="cat_ekonomi"/>
+        <field name="name">Jumlah Tanggungan Non-Produktif (Anak/Lansia)</field>
+        <field name="code">FAMILY-BURDEN</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="opt_tanggungan_5_plus" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_tanggungan"/>
+        <field name="name">Lebih dari 5 Orang Tanggungan</field>
+        <field name="score">100.0</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="opt_tanggungan_3_4" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_tanggungan"/>
+        <field name="name">3 sampai 4 Orang Tanggungan</field>
+        <field name="score">70.0</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="opt_tanggungan_1_2" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_tanggungan"/>
+        <field name="name">1 sampai 2 Orang Tanggungan</field>
+        <field name="score">40.0</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="opt_tanggungan_0" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_tanggungan"/>
+        <field name="name">Tidak Ada Tanggungan (Lajang/Mandiri)</field>
+        <field name="score">10.0</field>
+        <field name="sequence">40</field>
+    </record>
+
+    <!-- ===================================================================== -->
+    <!-- KATEGORI 4: KEPEMILIKAN ASET & BARANG BERHARGA (BOBOT: 15%)           -->
+    <!-- ===================================================================== -->
+    <record id="cat_aset" model="npo.assessment.category">
+        <field name="name">Kepemilikan Aset &amp; Barang Berharga</field>
+        <field name="code">ASSETS</field>
+        <field name="weight">15.0</field>
+        <field name="sequence">40</field>
+        <field name="description">Kepemilikan kendaraan bermotor, barang elektronik, dan tabungan/harta produktif.</field>
+    </record>
+
+    <!-- Kriteria 4.1: Kendaraan -->
+    <record id="crit_kendaraan" model="npo.assessment.criterion">
+        <field name="category_id" ref="cat_aset"/>
+        <field name="name">Kepemilikan Sarana Transportasi</field>
+        <field name="code">ASSET-VEHICLE</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="opt_kendaraan_tidak_ada" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_kendaraan"/>
+        <field name="name">Tidak Memiliki Kendaraan (Jalan Kaki)</field>
+        <field name="score">100.0</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="opt_kendaraan_sepeda" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_kendaraan"/>
+        <field name="name">Hanya Sepeda Dayung</field>
+        <field name="score">75.0</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="opt_kendaraan_motor_tua" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_kendaraan"/>
+        <field name="name">1 Unit Sepeda Motor Tua (&gt; 10 tahun / rusak)</field>
+        <field name="score">35.0</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="opt_kendaraan_motor_baru_mobil" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_kendaraan"/>
+        <field name="name">Sepeda Motor Baru (&lt; 5 th) / Mobil Pribadi</field>
+        <field name="score">0.0</field>
+        <field name="sequence">40</field>
+    </record>
+
+    <!-- ===================================================================== -->
+    <!-- KATEGORI 5: KESEHATAN, DISABILITAS & KERENTANAN (BOBOT: 15%)         -->
+    <!-- ===================================================================== -->
+    <record id="cat_kesehatan" model="npo.assessment.category">
+        <field name="name">Kesehatan, Disabilitas &amp; Kerentanan Khusus</field>
+        <field name="code">HEALTH</field>
+        <field name="weight">15.0</field>
+        <field name="sequence">50</field>
+        <field name="description">Kondisi adanya penyakit kronis, disabilitas berat, lansia terlantar, atau balita malnutrisi.</field>
+    </record>
+
+    <!-- Kriteria 5.1: Status Kerentanan Khusus -->
+    <record id="crit_kerentanan_khusus" model="npo.assessment.criterion">
+        <field name="category_id" ref="cat_kesehatan"/>
+        <field name="name">Kerentanan Fisik &amp; Kesehatan Keluarga</field>
+        <field name="code">HEALTH-VULN</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="opt_sehat_sakit_menahun" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_kerentanan_khusus"/>
+        <field name="name">Ada Anggota Sakit Kronis/Menahun / Disabilitas Berat</field>
+        <field name="score">100.0</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="opt_sehat_lansia_terlantar" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_kerentanan_khusus"/>
+        <field name="name">Lansia Tunggal Terlantar / Yatim Piatu Rawan Gizi</field>
+        <field name="score">85.0</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="opt_sehat_rawan_gizi" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_kerentanan_khusus"/>
+        <field name="name">Ibu Hamil / Balita Kurang Gizi (Stunting)</field>
+        <field name="score">60.0</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="opt_sehat_normal" model="npo.assessment.criterion.option">
+        <field name="criterion_id" ref="crit_kerentanan_khusus"/>
+        <field name="name">Seluruh Anggota Keluarga Sehat &amp; Produktif</field>
+        <field name="score">10.0</field>
+        <field name="sequence">40</field>
+    </record>
+</odoo>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="occ_petani_penggarap" model="npo.partner.occupation">
+        <field name="name">Petani Penggarap / Buruh Tani</field>
+        <field name="code">AGR-001</field>
+        <field name="category">agriculture</field>
+        <field name="is_vulnerable" eval="True"/>
+        <field name="sequence">1</field>
+    </record>
+    <record id="occ_buruh_harian" model="npo.partner.occupation">
+        <field name="name">Buruh Harian Lepas / Kuli Bangunan</field>
+        <field name="code">INF-001</field>
+        <field name="category">informal</field>
+        <field name="is_vulnerable" eval="True"/>
+        <field name="sequence">2</field>
+    </record>
+    <record id="occ_pedagang_keliling" model="npo.partner.occupation">
+        <field name="name">Pedagang Kaki Lima / Keliling / Asongan</field>
+        <field name="code">ENT-001</field>
+        <field name="category">entrepreneur</field>
+        <field name="is_vulnerable" eval="True"/>
+        <field name="sequence">3</field>
+    </record>
+    <record id="occ_pemulung" model="npo.partner.occupation">
+        <field name="name">Pemulung / Pengepul Barang Bekas</field>
+        <field name="code">INF-002</field>
+        <field name="category">informal</field>
+        <field name="is_vulnerable" eval="True"/>
+        <field name="sequence">4</field>
+    </record>
+    <record id="occ_ojek_pangkalan" model="npo.partner.occupation">
+        <field name="name">Pengemudi Ojek / Becak / Supir Angkot</field>
+        <field name="code">INF-003</field>
+        <field name="category">informal</field>
+        <field name="is_vulnerable" eval="True"/>
+        <field name="sequence">5</field>
+    </record>
+    <record id="occ_guru_honorer" model="npo.partner.occupation">
+        <field name="name">Guru Honorer / Ustadz Madrasah</field>
+        <field name="code">INF-004</field>
+        <field name="category">informal</field>
+        <field name="is_vulnerable" eval="True"/>
+        <field name="sequence">6</field>
+    </record>
+    <record id="occ_nelayan_tradisional" model="npo.partner.occupation">
+        <field name="name">Nelayan Tradisional / Buruh Tambak</field>
+        <field name="code">AGR-002</field>
+        <field name="category">agriculture</field>
+        <field name="is_vulnerable" eval="True"/>
+        <field name="sequence">7</field>
+    </record>
+    <record id="occ_karyawan_swasta" model="npo.partner.occupation">
+        <field name="name">Karyawan Swasta</field>
+        <field name="code">PRV-001</field>
+        <field name="category">formal_private</field>
+        <field name="is_vulnerable" eval="False"/>
+        <field name="sequence">20</field>
+    </record>
+    <record id="occ_asn_pns" model="npo.partner.occupation">
+        <field name="name">Aparatur Sipil Negara (ASN / PNS / PPPK)</field>
+        <field name="code">GOV-001</field>
+        <field name="category">formal_govt</field>
+        <field name="is_vulnerable" eval="False"/>
+        <field name="sequence">30</field>
+    </record>
+    <record id="occ_wirausaha_menengah" model="npo.partner.occupation">
+        <field name="name">Wirausaha / Pemilik Usaha</field>
+        <field name="code">ENT-002</field>
+        <field name="category">entrepreneur</field>
+        <field name="is_vulnerable" eval="False"/>
+        <field name="sequence">40</field>
+    </record>
+    <record id="occ_tidak_bekerja" model="npo.partner.occupation">
+        <field name="name">Belum / Tidak Bekerja / Lansia</field>
+        <field name="code">UNEMP-001</field>
+        <field name="category">unemployed</field>
+        <field name="is_vulnerable" eval="True"/>
+        <field name="sequence">99</field>
+    </record>
+</odoo>

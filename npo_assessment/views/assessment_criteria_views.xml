@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- CRITERIA VIEWS -->
+    <record id="view_npo_assessment_category_tree" model="ir.ui.view">
+        <field name="name">npo.assessment.category.list</field>
+        <field name="model">npo.assessment.category</field>
+        <field name="arch" type="xml">
+            <list string="Kategori Asesmen Kemiskinan">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="weight" string="Bobot (%)"/>
+                <field name="criterion_count"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_npo_assessment_category_form" model="ir.ui.view">
+        <field name="name">npo.assessment.category.form</field>
+        <field name="model">npo.assessment.category</field>
+        <field name="arch" type="xml">
+            <form string="Kategori Asesmen">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name" placeholder="Nama Kategori, misal: Kondisi Tempat Tinggal"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="weight"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Daftar Indikator / Kriteria" name="criteria">
+                            <field name="criterion_ids">
+                                <list>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="weight"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_npo_assessment_category" model="ir.actions.act_window">
+        <field name="name">Kategori Asesmen</field>
+        <field name="res_model">npo.assessment.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- CRITERION VIEWS -->
+    <record id="view_npo_assessment_criterion_tree" model="ir.ui.view">
+        <field name="name">npo.assessment.criterion.list</field>
+        <field name="model">npo.assessment.criterion</field>
+        <field name="arch" type="xml">
+            <list string="Kriteria Asesmen">
+                <field name="sequence" widget="handle"/>
+                <field name="category_id"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="weight"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_npo_assessment_criterion_form" model="ir.ui.view">
+        <field name="name">npo.assessment.criterion.form</field>
+        <field name="model">npo.assessment.criterion</field>
+        <field name="arch" type="xml">
+            <form string="Kriteria Asesmen">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="category_id"/>
+                            <field name="code"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="weight"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Pilihan Jawaban &amp; Skor" name="options">
+                            <field name="option_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name" string="Kondisi / Parameter"/>
+                                    <field name="score" string="Skor Nilai"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_npo_assessment_criterion" model="ir.actions.act_window">
+        <field name="name">Parameter Asesmen</field>
+        <field name="res_model">npo.assessment.criterion</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

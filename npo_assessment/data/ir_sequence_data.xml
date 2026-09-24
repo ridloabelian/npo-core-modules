@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_npo_assessment" model="ir.sequence">
+        <field name="name">Nomor Asesmen Kelayakan</field>
+        <field name="code">npo.assessment</field>
+        <field name="prefix">ASM/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Standard Assessment Categories -->
+    <record id="cat_housing" model="npo.assessment.category">
+        <field name="name">Kondisi Tempat Tinggal &amp; Sanitasi</field>
+        <field name="code">HOUSING</field>
+        <field name="weight">25.0</field>
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="cat_economy" model="npo.assessment.category">
+        <field name="name">Kondisi Ekonomi &amp; Penghasilan Per Kapita</field>
+        <field name="code">ECONOMY</field>
+        <field name="weight">35.0</field>
+        <field name="sequence">20</field>
+    </record>
+
+    <record id="cat_health_edu" model="npo.assessment.category">
+        <field name="name">Kesehatan &amp; Beban Pendidikan Keluarga</field>
+        <field name="code">HEALTH_EDU</field>
+        <field name="weight">25.0</field>
+        <field name="sequence">30</field>
+    </record>
+
+    <record id="cat_social_asset" model="npo.assessment.category">
+        <field name="name">Kepemilikan Aset &amp; Jaringan Sosial</field>
+        <field name="code">ASSET</field>
+        <field name="weight">15.0</field>
+        <field name="sequence">40</field>
+    </record>
+</odoo>

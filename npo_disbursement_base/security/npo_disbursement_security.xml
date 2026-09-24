@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- RECORD RULE: MULTI-COMPANY UNTUK PROGRAM & PENYALURAN -->
+    <record id="npo_disbursement_program_comp_rule" model="ir.rule">
+        <field name="name">NPO Program multi-company</field>
+        <field name="model_id" ref="model_npo_disbursement_program"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="npo_disbursement_request_comp_rule" model="ir.rule">
+        <field name="name">NPO Disbursement multi-company</field>
+        <field name="model_id" ref="model_npo_disbursement_request"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

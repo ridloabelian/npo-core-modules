@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_receipt_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <div class="page" style="font-family: Arial, sans-serif; font-size: 11pt; padding: 25px; border: 3px double #2c3e50; border-radius: 8px; margin: 20px auto; max-width: 800px; background-color: #fff;">
+                    <!-- HEADER KUITANSI -->
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2" style="border-bottom: 2px solid #2c3e50;">
+                        <div>
+                            <h4 style="font-weight: bold; margin: 0; color: #2c3e50;"><span t-field="doc.company_id.name"/></h4>
+                            <p style="margin: 0; font-size: 9pt; color: #666;">
+                                <span t-field="doc.company_id.street"/>, <span t-field="doc.company_id.city"/>
+                            </p>
+                        </div>
+                        <div class="text-right">
+                            <h3 style="font-weight: bold; letter-spacing: 2px; margin: 0; color: #c0392b;">KUITANSI</h3>
+                            <p style="margin: 0; font-size: 9.5pt;">No: <strong><span t-field="doc.receipt_number"/></strong></p>
+                        </div>
+                    </div>
+
+                    <!-- ISI KUITANSI RESMI -->
+                    <table class="table table-borderless mb-3" style="width: 100%; font-size: 11pt;">
+                        <tr>
+                            <td style="width: 25%; font-weight: bold; vertical-align: top;">Sudah Diterima Dari</td>
+                            <td style="width: 5%; vertical-align: top;">:</td>
+                            <td style="width: 70%; vertical-align: top; font-weight: bold; color: #2980b9;">
+                                <span t-field="doc.company_id.name"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; vertical-align: top;">Banyaknya Uang</td>
+                            <td style="vertical-align: top;">:</td>
+                            <td style="vertical-align: top; background-color: #f7f9fa; padding: 8px; border: 1px dashed #bdc3c7; font-style: italic; font-weight: bold;">
+                                # <span t-field="doc.amount_in_words"/> #
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; vertical-align: top;">Untuk Pembayaran</td>
+                            <td style="vertical-align: top;">:</td>
+                            <td style="vertical-align: top;">
+                                Penyaluran Bantuan Program <strong><span t-field="doc.program_id.name"/></strong> 
+                                (<span t-field="doc.disbursement_type"/>) kepada <strong><span t-field="doc.partner_id.name"/></strong> 
+                                (NIK: <span t-field="doc.partner_nik"/>).
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- NOMINAL RUPIAH & TANDA TANGAN -->
+                    <div class="row align-items-center mt-4 pt-2" style="border-top: 1px solid #eee;">
+                        <div class="col-6">
+                            <div style="background-color: #ecf0f1; border: 2px solid #7f8c8d; border-radius: 6px; padding: 12px 18px; display: inline-block;">
+                                <span style="font-size: 10pt; color: #555; display: block; font-weight: bold;">JUMLAH :</span>
+                                <span style="font-size: 18pt; font-weight: bold; color: #27ae60;">
+                                    <span t-field="doc.amount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-6 text-center">
+                            <p style="margin-bottom: 5px; font-size: 10pt;">
+                                Diterima pada tanggal, <span t-field="doc.disbursement_date" t-options='{"widget": "date"}'/>
+                            </p>
+                            <p style="font-size: 10pt; margin-bottom: 60px;">Penerima Manfaat,</p>
+                            <p style="margin: 0; font-weight: bold; text-decoration: underline;">
+                                ( <span t-field="doc.partner_id.name"/> )
+                            </p>
+                            <p style="margin: 0; font-size: 9pt; color: #777;">NIK: <span t-field="doc.partner_nik"/></p>
+                        </div>
+                    </div>
+
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

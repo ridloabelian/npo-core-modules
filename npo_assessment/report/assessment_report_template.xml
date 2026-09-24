@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_assessment_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-family: Arial, sans-serif; font-size: 11pt;">
+                        <!-- HEADER LAPORAN -->
+                        <div class="text-center mb-4">
+                            <h3 style="font-weight: bold; margin-bottom: 2px;">BERITA ACARA &amp; LAPORAN HASIL ASESMEN KELAYAKAN</h3>
+                            <h5 class="text-muted" style="margin-top: 0;">Sistem Penilaian Kemiskinan Berstandar Desil DTKS</h5>
+                            <hr style="border-top: 2px solid #333; margin: 10px 0;"/>
+                        </div>
+
+                        <!-- IDENTITAS DOKUMEN & PENERIMA -->
+                        <table class="table table-sm table-borderless mb-3" style="width: 100%;">
+                            <tr>
+                                <td style="width: 20%; font-weight: bold;">Nomor Dokumen</td>
+                                <td style="width: 30%;">: <span t-field="doc.name"/></td>
+                                <td style="width: 20%; font-weight: bold;">Tanggal Survei</td>
+                                <td style="width: 30%;">: <span t-field="doc.survey_date" t-options='{"widget": "date"}'/></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: bold;">Nama Calon Penerima</td>
+                                <td>: <strong><span t-field="doc.partner_id.name"/></strong></td>
+                                <td style="font-weight: bold;">Petugas Surveyor</td>
+                                <td>: <span t-field="doc.surveyor_id.name"/></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: bold;">NIK KTP</td>
+                                <td>: <span t-field="doc.partner_nik"/></td>
+                                <td style="font-weight: bold;">No. Kartu Keluarga</td>
+                                <td>: <span t-field="doc.partner_kk"/></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: bold;">No. Telepon / WA</td>
+                                <td>: <span t-field="doc.partner_phone"/></td>
+                                <td style="font-weight: bold;">Jenis Kelamin / Usia</td>
+                                <td>: <span t-field="doc.partner_id.gender"/> / <span t-field="doc.partner_id.age"/> Th</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: bold; vertical-align: top;">Alamat Domisili</td>
+                                <td colspan="3">: <span t-field="doc.partner_address"/></td>
+                            </tr>
+                        </table>
+
+                        <!-- RINGKASAN SKOR & HASIL KELAYAKAN -->
+                        <div style="border: 2px solid #0056b3; background-color: #f0f7ff; padding: 12px; border-radius: 6px; margin-bottom: 20px;">
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div style="font-size: 10pt; color: #555;">SKOR KERENTANAN TOTAL</div>
+                                    <div style="font-size: 20pt; font-weight: bold; color: #0056b3;">
+                                        <span t-field="doc.total_score"/> <span style="font-size: 12pt; color: #777;">/ 100</span>
+                                    </div>
+                                </div>
+                                <div class="col-4" style="border-left: 1px solid #ccc; border-right: 1px solid #ccc;">
+                                    <div style="font-size: 10pt; color: #555;">KLASIFIKASI KELAYAKAN</div>
+                                    <div style="font-size: 14pt; font-weight: bold; color: #d9534f; margin-top: 5px;">
+                                        <span t-field="doc.decile_classification"/>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div style="font-size: 10pt; color: #555;">REKOMENDASI SISTEM</div>
+                                    <div style="font-size: 13pt; font-weight: bold; color: #28a745; margin-top: 5px;">
+                                        <span t-field="doc.recommendation"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RINCIAN PARAMETER YANG DINILAI -->
+                        <h6 style="font-weight: bold; margin-bottom: 8px;">RINCIAN OBSERVASI PARAMETER LAPANGAN</h6>
+                        <table class="table table-sm table-bordered mb-3" style="font-size: 9.5pt;">
+                            <thead class="thead-light">
+                                <tr class="text-center" style="background-color: #e9ecef;">
+                                    <th style="width: 5%;">No</th>
+                                    <th style="width: 25%;">Kategori</th>
+                                    <th style="width: 25%;">Parameter Indikator</th>
+                                    <th style="width: 35%;">Kondisi Teramati di Lapangan</th>
+                                    <th style="width: 10%;">Skor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="i" t-value="1"/>
+                                <tr t-foreach="doc.line_ids" t-as="line">
+                                    <td class="text-center"><span t-esc="i"/></td>
+                                    <td><span t-field="line.category_id.name"/></td>
+                                    <td><span t-field="line.criterion_id.name"/></td>
+                                    <td><span t-field="line.option_id.name"/></td>
+                                    <td class="text-center font-weight-bold">
+                                        <span t-field="line.score"/>
+                                    </td>
+                                    <t t-set="i" t-value="i + 1"/>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- CATATAN & REKOMENDASI SURVEYOR -->
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <div style="border: 1px solid #ccc; padding: 8px; border-radius: 4px; min-height: 90px;">
+                                    <strong>Catatan Hasil Survei Lapangan:</strong>
+                                    <div style="font-size: 9pt; margin-top: 4px;" t-raw="doc.surveyor_notes or 'Tidak ada catatan tambahan.'"/>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div style="border: 1px solid #ccc; padding: 8px; border-radius: 4px; min-height: 90px;">
+                                    <strong>Rekomendasi Bentuk Bantuan:</strong>
+                                    <table class="table-sm table-borderless" style="font-size: 9pt; width: 100%;">
+                                        <tr>
+                                            <td>Bentuk Bantuan</td>
+                                            <td>: <strong><span t-field="doc.recommended_aid_type"/></strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Estimasi Plafon</td>
+                                            <td>: <strong><span t-field="doc.recommended_amount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></strong></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TANDA TANGAN LEGALITAS -->
+                        <div class="row mt-4 text-center" style="page-break-inside: avoid;">
+                            <div class="col-4">
+                                <p style="margin-bottom: 60px;">Petugas Surveyor Lapangan,</p>
+                                <p><strong>( <span t-field="doc.surveyor_id.name"/> )</strong></p>
+                            </div>
+                            <div class="col-4">
+                                <p style="margin-bottom: 60px;">Verifikator Data,</p>
+                                <p><strong>( <span t-esc="doc.verifier_id.name or '................................'"/> )</strong></p>
+                            </div>
+                            <div class="col-4">
+                                <p style="margin-bottom: 60px;">Komite Penyaluran / Pimpinan,</p>
+                                <p><strong>( <span t-esc="doc.approver_id.name or '................................'"/> )</strong></p>
+                            </div>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

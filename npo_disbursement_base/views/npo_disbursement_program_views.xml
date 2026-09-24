@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- PROGRAM VIEWS -->
+    <record id="view_npo_disbursement_program_tree" model="ir.ui.view">
+        <field name="name">npo.disbursement.program.list</field>
+        <field name="model">npo.disbursement.program</field>
+        <field name="arch" type="xml">
+            <list string="Program Penyaluran NPO">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="program_nature"/>
+                <field name="budget_allocated"/>
+                <field name="budget_realized"/>
+                <field name="budget_remaining"/>
+                <field name="actual_beneficiary_count"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'" decoration-info="state == 'draft'" decoration-muted="state == 'completed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_npo_disbursement_program_form" model="ir.ui.view">
+        <field name="name">npo.disbursement.program.form</field>
+        <field name="model">npo.disbursement.program</field>
+        <field name="arch" type="xml">
+            <form string="Program Penyaluran &amp; Pendayagunaan">
+                <header>
+                    <button name="action_activate" string="Aktifkan Program" type="object" invisible="state != 'draft'" class="btn-primary"/>
+                    <button name="action_complete" string="Selesai / Tutup Program" type="object" invisible="state != 'active'" class="btn-secondary"/>
+                    <button name="action_draft" string="Kembalikan ke Draf" type="object" invisible="state not in ('cancelled', 'completed')" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name" placeholder="Nama Program, contoh: Bantuan Modal Usaha Berdaya"/></h1>
+                    </div>
+                    <group>
+                        <group string="Klasifikasi &amp; Target">
+                            <field name="code"/>
+                            <field name="program_nature"/>
+                            <field name="target_beneficiary_count"/>
+                            <field name="actual_beneficiary_count"/>
+                        </group>
+                        <group string="Anggaran &amp; Periode">
+                            <field name="budget_allocated"/>
+                            <field name="budget_realized"/>
+                            <field name="budget_remaining"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <label for="start_date" string="Periode Pelaksanaan"/>
+                            <div class="o_row">
+                                <field name="start_date"/> s/d <field name="end_date"/>
+                            </div>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Riwayat Realisasi Penyaluran" name="disbursements">
+                            <field name="disbursement_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="disbursement_date"/>
+                                    <field name="disbursement_type"/>
+                                    <field name="total_beneficiaries"/>
+                                    <field name="total_amount"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Deskripsi &amp; Kerangka Acuan Kerja" name="description">
+                            <field name="description" placeholder="Jelaskan latar belakang, kriteria calon penerima, dan target output program..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_npo_disbursement_program" model="ir.actions.act_window">
+        <field name="name">Program Penyaluran</field>
+        <field name="res_model">npo.disbursement.program</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+    </record>
+</odoo>

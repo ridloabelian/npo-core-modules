@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- RECORD RULE: MULTI-COMPANY NPO ASSESSMENT -->
+    <record id="npo_assessment_comp_rule" model="ir.rule">
+        <field name="name">NPO Assessment multi-company</field>
+        <field name="model_id" ref="model_npo_assessment"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- RECORD RULE: SURVEYOR HANYA LIHAT ASESMEN DRAFT SENDIRI ATAU ASESMEN YANG SUDAH DIAJUKAN -->
+    <record id="npo_assessment_surveyor_rule" model="ir.rule">
+        <field name="name">NPO Assessment Surveyor Rule</field>
+        <field name="model_id" ref="model_npo_assessment"/>
+        <field name="groups" eval="[(4, ref('npo_partner_id.group_npo_surveyor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>

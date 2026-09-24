@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_npo_assessment_cat_user,npo.assessment.category.user,model_npo_assessment_category,npo_partner_id.group_npo_user,1,0,0,0
+access_npo_assessment_cat_mgr,npo.assessment.category.mgr,model_npo_assessment_category,npo_partner_id.group_npo_manager,1,1,1,1
+access_npo_assessment_crit_user,npo.assessment.criterion.user,model_npo_assessment_criterion,npo_partner_id.group_npo_user,1,0,0,0
+access_npo_assessment_crit_mgr,npo.assessment.criterion.mgr,model_npo_assessment_criterion,npo_partner_id.group_npo_manager,1,1,1,1
+access_npo_assessment_opt_user,npo.assessment.criterion.option.user,model_npo_assessment_criterion_option,npo_partner_id.group_npo_user,1,0,0,0
+access_npo_assessment_opt_mgr,npo.assessment.criterion.option.mgr,model_npo_assessment_criterion_option,npo_partner_id.group_npo_manager,1,1,1,1
+access_npo_assessment_surveyor,npo.assessment.surveyor,model_npo_assessment,npo_partner_id.group_npo_surveyor,1,1,1,0
+access_npo_assessment_mgr,npo.assessment.mgr,model_npo_assessment,npo_partner_id.group_npo_manager,1,1,1,1
+access_npo_assessment_line_surveyor,npo.assessment.line.surveyor,model_npo_assessment_line,npo_partner_id.group_npo_surveyor,1,1,1,1
+access_npo_assessment_line_mgr,npo.assessment.line.mgr,model_npo_assessment_line,npo_partner_id.group_npo_manager,1,1,1,1

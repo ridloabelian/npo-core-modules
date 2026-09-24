@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="prog_sembako" model="npo.disbursement.program">
+        <field name="name">Bantuan Pangan Sembako Dhuafa</field>
+        <field name="code">PRG-SOS-001</field>
+        <field name="category">social</field>
+        <field name="budget_amount">150000000.0</field>
+        <field name="description">Penyaluran sembako bahan pokok (beras, minyak, gula, sarden) bagi masyarakat miskin ekstrem dan rentan.</field>
+    </record>
+
+    <record id="prog_beasiswa" model="npo.disbursement.program">
+        <field name="name">Beasiswa Pendidikan Yatim &amp; Dhuafa</field>
+        <field name="code">PRG-EDU-001</field>
+        <field name="category">education</field>
+        <field name="budget_amount">200000000.0</field>
+        <field name="description">Bantuan biaya SPP sekolah, seragam, dan perlengkapan belajar bagi siswa dari keluarga pra-sejahtera.</field>
+    </record>
+
+    <record id="prog_kesehatan" model="npo.disbursement.program">
+        <field name="name">Bantuan Pengobatan Medis &amp; Pasien Dhuafa</field>
+        <field name="code">PRG-HLT-001</field>
+        <field name="category">health</field>
+        <field name="budget_amount">120000000.0</field>
+        <field name="description">Bantuan tanggap darurat biaya operasional rumah sakit, tebus resep obat, dan alat bantu medis (kursi roda/alat dengar).</field>
+    </record>
+
+    <record id="prog_modal_usaha" model="npo.disbursement.program">
+        <field name="name">Modal Usaha &amp; Sarana Produktif UMKM</field>
+        <field name="code">PRG-ECO-001</field>
+        <field name="category">economic</field>
+        <field name="budget_amount">250000000.0</field>
+        <field name="description">Pemberian bantuan alat kerja, gerobak dagang, dan modal kerja tanpa riba bagi wirausaha mikro dhuafa.</field>
+    </record>
+
+    <record id="prog_tanggap_bencana" model="npo.disbursement.program">
+        <field name="name">Tanggap Darurat Kebencanaan &amp; Pengungsian</field>
+        <field name="code">PRG-EMG-001</field>
+        <field name="category">emergency</field>
+        <field name="budget_amount">300000000.0</field>
+        <field name="description">Penyaluran bantuan logistik cepat tanggap saat terjadi bencana alam (banjir, gempa, kebakaran pemukiman).</field>
+    </record>
+</odoo>

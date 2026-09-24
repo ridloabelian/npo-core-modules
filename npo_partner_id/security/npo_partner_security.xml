@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="category_npo_management" model="ir.module.category">
+        <field name="name">Manajemen NPO &amp; Kesejahteraan Sosial</field>
+        <field name="description">Sistem Pengelolaan Organisasi Nirlaba, Asesmen Kemiskinan, dan Penyaluran Manfaat</field>
+        <field name="sequence">25</field>
+    </record>
+
+    <!-- Role 1: User / Staf NPO -->
+    <record id="group_npo_user" model="res.groups">
+        <field name="name">User / Staf Operasional</field>
+        <field name="category_id" ref="category_npo_management"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Role 2: Surveyor Lapangan -->
+    <record id="group_npo_surveyor" model="res.groups">
+        <field name="name">Surveyor / Petugas Lapangan</field>
+        <field name="category_id" ref="category_npo_management"/>
+        <field name="implied_ids" eval="[(4, ref('group_npo_user'))]"/>
+    </record>
+
+    <!-- Role 3: Manajer NPO -->
+    <record id="group_npo_manager" model="res.groups">
+        <field name="name">Manajer / Administrator NPO</field>
+        <field name="category_id" ref="category_npo_management"/>
+        <field name="implied_ids" eval="[(4, ref('group_npo_surveyor'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>
