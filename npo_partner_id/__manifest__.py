@@ -4,7 +4,7 @@
 {
     "name": "NPO Partner ID & Wilayah Administrasi Indonesia",
     "summary": "Master Data Identitas Kependudukan (NIK, KK, NPWP, NIB), Profil NPO, dan Wilayah Administrasi Kemendagri",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Non-Profit Organization",
     "author": "Inisiatif Mandiri Filantropi Indonesia, OCA",
     "website": "https://github.com/ridloabelian/npo-core-modules",

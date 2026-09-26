@@ -4,10 +4,10 @@
 {
     "name": "Universal Aid & Benefit Disbursement Engine (NPO Core)",
     "summary": "Mesin Penyaluran Manfaat, Alur Verifikasi Multi-Stage, Cetak BAST & Kuitansi QWeb PDF",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Community/Non-Profit",
     "author": "Inisiatif Mandiri Filantropi Indonesia, Odoo Community Association (OCA)",
-    "website": "https://github.com/npo-core-modules",
+    "website": "https://github.com/ridloabelian/npo-core-modules",
     "license": "LGPL-3",
     "application": True,
     "installable": True,

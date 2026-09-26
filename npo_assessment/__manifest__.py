@@ -4,10 +4,10 @@
 {
     "name": "Universal Poverty & Eligibility Assessment Engine (NPO Core)",
     "summary": "Mesin Asesmen & Survei Kemiskinan Multi-Kriteria Berstandar Desil DTKS/P3KE",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Community/Non-Profit",
     "author": "Inisiatif Mandiri Filantropi Indonesia, Odoo Community Association (OCA)",
-    "website": "https://github.com/npo-core-modules",
+    "website": "https://github.com/ridloabelian/npo-core-modules",
     "license": "LGPL-3",
     "application": True,
     "installable": True,

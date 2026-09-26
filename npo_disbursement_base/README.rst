@@ -29,4 +29,4 @@ Fitur Utama
 Instalasi & Dependensi
 ======================
 * Dependensi: ``base``, ``mail``, ``npo_partner_id``, ``npo_assessment``
-* Odoo Versi: 18.0 LTS & 19.0 Community Edition
+* Odoo Versi: 18.0 LTS, 19.0 CE & 20.0

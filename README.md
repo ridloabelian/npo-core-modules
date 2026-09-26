@@ -1,10 +1,10 @@
 # NPO Core Modules (Sistem Fondasi Filantropi & Kesejahteraan Sosial Indonesia)
 
-[![Odoo Version](https://img.shields.io/badge/Odoo-18.0%20LTS%20%7C%2019.0%20CE-purple.svg)](https://www.odoo.com)
+[![Odoo Version](https://img.shields.io/badge/Odoo-18.0%20LTS%20%7C%2019.0%20CE%20%7C%2020.0-purple.svg)](https://www.odoo.com)
 [![License: LGPL v3](https://img.shields.io/badge/License-LGPL%20v3-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0)
 [![OCA Standard](https://img.shields.io/badge/Standards-OCA%20Guidelines-green.svg)](https://odoo-community.org/)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![Status](https://img.shields.io/badge/Release-v19.0.1.0.0-success.svg)]()
+[![Status](https://img.shields.io/badge/Release-v20.0.1.0.0-success.svg)]()
 
 Repositori **`npo-core-modules`** adalah **FONDASI UNIVERSAL (Shared Core)** yang dirancang netral (tanpa bias agama, mazhab, atau sektor tertentu) untuk tata kelola organisasi nirlaba (*Non-Profit Organizations / NPO*), filantropi, dan institusi kesejahteraan sosial di Indonesia.
 
@@ -177,4 +177,4 @@ Pastikan folder `npo_partner_id`, `npo_assessment`, dan `npo_disbursement_base` 
 
 - **Lisensi**: LGPL-3.0 (GNU Lesser General Public License v3.0).
 - **Pengembang**: Inisiatif Mandiri Filantropi Indonesia bekerjasama dengan komunitas *open-source* Odoo Indonesia.
-- **Kompatibilitas**: Teruji berjalan mulus di **Odoo 18.0 LTS** dan **Odoo 19.0 Community Edition**.
+- **Kompatibilitas**: Teruji berjalan mulus di **Odoo 18.0 LTS**, **Odoo 19.0 Community Edition**, dan **Odoo 20.0**.
