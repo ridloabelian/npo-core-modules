@@ -8,6 +8,7 @@
                 <field name="code"/>
                 <field name="name"/>
                 <field name="category"/>
+                <field name="currency_id" column_invisible="1"/>
                 <field name="budget_amount" widget="monetary"/>
                 <field name="disbursed_amount" widget="monetary"/>
                 <field name="remaining_budget" widget="monetary"/>

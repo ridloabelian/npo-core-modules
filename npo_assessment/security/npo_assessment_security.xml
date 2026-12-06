@@ -8,11 +8,19 @@
         <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
 
-    <!-- RECORD RULE: SURVEYOR HANYA LIHAT ASESMEN DRAFT SENDIRI ATAU ASESMEN YANG SUDAH DIAJUKAN -->
+    <!-- RECORD RULE: SURVEYOR HANYA LIHAT ASESMEN DRAFT/PROSES SENDIRI ATAU ASESMEN YANG SUDAH DIAJUKAN -->
     <record id="npo_assessment_surveyor_rule" model="ir.rule">
         <field name="name">NPO Assessment Surveyor Rule</field>
         <field name="model_id" ref="model_npo_assessment"/>
         <field name="groups" eval="[(4, ref('npo_partner_id.group_npo_surveyor'))]"/>
+        <field name="domain_force">['|', ('surveyor_id', '=', user.id), ('state', 'not in', ('draft', 'in_progress'))]</field>
+    </record>
+
+    <!-- RECORD RULE: MANAJER MELIHAT SELURUH ASESMEN -->
+    <record id="npo_assessment_manager_rule" model="ir.rule">
+        <field name="name">NPO Assessment Manager Rule</field>
+        <field name="model_id" ref="model_npo_assessment"/>
+        <field name="groups" eval="[(4, ref('npo_partner_id.group_npo_manager'))]"/>
         <field name="domain_force">[(1, '=', 1)]</field>
     </record>
 </odoo>

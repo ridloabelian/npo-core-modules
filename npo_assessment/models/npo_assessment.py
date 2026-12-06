@@ -2,7 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl.html).
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 class NpoAssessment(models.Model):
@@ -65,21 +65,25 @@ class NpoAssessment(models.Model):
         comodel_name="res.users",
         string="Diverifikasi Oleh",
         readonly=True,
+        copy=False,
         tracking=True,
     )
     verification_date = fields.Date(
         string="Tanggal Verifikasi",
         readonly=True,
+        copy=False,
     )
     approver_id = fields.Many2one(
         comodel_name="res.users",
         string="Disetujui Oleh (Komite)",
         readonly=True,
+        copy=False,
         tracking=True,
     )
     approval_date = fields.Date(
         string="Tanggal Persetujuan",
         readonly=True,
+        copy=False,
     )
     survey_type = fields.Selection(
         selection=[
@@ -104,6 +108,7 @@ class NpoAssessment(models.Model):
         ],
         string="Status",
         default="draft",
+        copy=False,
         tracking=True,
         index=True,
     )
@@ -247,20 +252,41 @@ class NpoAssessment(models.Model):
     )
 
     # -------------------------------------------------------------------------
-    # COMPUTED FIELDS & SCORING AUTOMATION
+    # COMPUTED FIELDS, VALIDASI & SCORING AUTOMATION
     # -------------------------------------------------------------------------
+    @api.constrains("latitude", "longitude")
+    def _check_coordinates(self):
+        for rec in self:
+            if not (-90.0 <= rec.latitude <= 90.0):
+                raise ValidationError(_("Latitude GPS harus berada di antara -90 dan 90 derajat."))
+            if not (-180.0 <= rec.longitude <= 180.0):
+                raise ValidationError(_("Longitude GPS harus berada di antara -180 dan 180 derajat."))
+
+    @api.constrains("recommended_amount")
+    def _check_recommended_amount(self):
+        for rec in self:
+            if rec.recommended_amount < 0:
+                raise ValidationError(_("Rekomendasi plafon anggaran tidak boleh bernilai negatif."))
+
     @api.depends("latitude", "longitude")
     def _compute_google_maps_url(self):
         for rec in self:
-            if rec.latitude and rec.longitude:
+            if rec.latitude or rec.longitude:
                 rec.google_maps_url = f"https://www.google.com/maps?q={rec.latitude},{rec.longitude}"
             else:
                 rec.google_maps_url = False
 
-    @api.depends("line_ids.score", "line_ids.category_id.weight")
+    @api.depends(
+        "line_ids",
+        "line_ids.option_id",
+        "line_ids.score",
+        "line_ids.category_id.weight",
+        "line_ids.criterion_id.weight",
+    )
     def _compute_scores(self):
         for rec in self:
-            if not rec.line_ids:
+            answered_lines = rec.line_ids.filtered(lambda l: l.option_id)
+            if not answered_lines:
                 rec.total_score = 0.0
                 rec.decile_score = 10
                 rec.decile_classification = "desil_4_plus"
@@ -268,29 +294,32 @@ class NpoAssessment(models.Model):
                 continue
 
             category_totals = {}
-            for line in rec.line_ids:
+            for line in answered_lines:
                 cat = line.category_id
                 if not cat:
                     continue
+                crit_weight = line.criterion_id.weight or 1.0
                 if cat.id not in category_totals:
                     category_totals[cat.id] = {
                         "weight": cat.weight,
-                        "scores": [],
+                        "weighted_sum": 0.0,
+                        "weight_sum": 0.0,
                     }
-                category_totals[cat.id]["scores"].append(line.score)
+                category_totals[cat.id]["weighted_sum"] += line.score * crit_weight
+                category_totals[cat.id]["weight_sum"] += crit_weight
 
             total_weighted_score = 0.0
             total_weights_applied = 0.0
 
-            for cat_id, data in category_totals.items():
-                if data["scores"]:
-                    avg_cat_score = sum(data["scores"]) / len(data["scores"])
+            for data in category_totals.values():
+                if data["weight_sum"] > 0:
+                    avg_cat_score = data["weighted_sum"] / data["weight_sum"]
                     weight = data["weight"]
                     total_weighted_score += avg_cat_score * (weight / 100.0)
                     total_weights_applied += weight
 
             if total_weights_applied > 0:
-                final_score = (total_weighted_score / (total_weights_applied / 100.0))
+                final_score = total_weighted_score / (total_weights_applied / 100.0)
             else:
                 final_score = 0.0
 
@@ -309,7 +338,7 @@ class NpoAssessment(models.Model):
                 rec.decile_classification = "desil_3"
                 rec.recommendation = "conditional"
             else:
-                decile = max(4, min(10, 10 - int(rec.total_score // 10)))
+                decile = max(4, min(10, 10 - int(rec.total_score * 7 / 40.0)))
                 rec.decile_score = decile
                 rec.decile_classification = "desil_4_plus"
                 rec.recommendation = "not_eligible"
@@ -324,8 +353,17 @@ class NpoAssessment(models.Model):
                 vals["name"] = self.env["ir.sequence"].next_by_code("npo.assessment.sequence") or "/"
         return super().create(vals_list)
 
+    def unlink(self):
+        for rec in self:
+            if rec.state not in ("draft", "cancel"):
+                raise UserError(
+                    _("Dokumen asesmen '%s' tidak dapat dihapus kecuali pada status Draft Rencana atau Dibatalkan.")
+                    % rec.name
+                )
+        return super().unlink()
+
     def action_populate_criteria(self):
-        """Otomatis memuat seluruh indikator parameter aktif ke dalam tabel asesmen."""
+        """Otomatis memuat seluruh indikator parameter aktif ke dalam tabel asesmen tanpa mengisi jawaban awal."""
         self.ensure_one()
         if self.state not in ("draft", "in_progress"):
             raise UserError(_("Indikator parameter hanya dapat dimuat pada status Draft atau Sedang Disurvei."))
@@ -333,17 +371,18 @@ class NpoAssessment(models.Model):
         existing_criterion_ids = self.line_ids.mapped("criterion_id.id")
         criteria = self.env["npo.assessment.criterion"].search([
             ("active", "=", True),
+            ("category_id.active", "=", True),
             ("id", "not in", existing_criterion_ids),
         ], order="category_id asc, sequence asc")
 
-        new_lines = []
-        for crit in criteria:
-            first_opt = crit.option_ids[:1]
-            new_lines.append((0, 0, {
+        new_lines = [
+            (0, 0, {
                 "category_id": crit.category_id.id,
                 "criterion_id": crit.id,
-                "option_id": first_opt.id if first_opt else False,
-            }))
+                "option_id": False,
+            })
+            for crit in criteria
+        ]
 
         if new_lines:
             self.write({"line_ids": new_lines})
@@ -351,12 +390,18 @@ class NpoAssessment(models.Model):
 
     def action_start_survey(self):
         self.ensure_one()
+        if self.state != "draft":
+            raise UserError(_("Survei hanya dapat dimulai dari status Draft Rencana."))
         if not self.line_ids:
             self.action_populate_criteria()
         self.state = "in_progress"
 
     def action_submit(self):
         self.ensure_one()
+        if self.state != "in_progress":
+            raise UserError(_("Pengajuan hasil survei hanya dapat dilakukan pada status Sedang Disurvei."))
+        if not self.line_ids:
+            raise ValidationError(_("Harap muat dan isi minimal satu parameter asesmen sebelum mengajukan hasil survei."))
         unanswered = self.line_ids.filtered(lambda l: not l.option_id)
         if unanswered:
             raise ValidationError(
@@ -367,6 +412,10 @@ class NpoAssessment(models.Model):
 
     def action_verify(self):
         self.ensure_one()
+        if not self.env.user.has_group("npo_partner_id.group_npo_surveyor"):
+            raise AccessError(_("Hanya Surveyor / Petugas Lapangan atau Manajer NPO yang berwenang melakukan verifikasi."))
+        if self.state != "submitted":
+            raise UserError(_("Verifikasi lapangan hanya dapat dilakukan pada dokumen berstatus Menunggu Review."))
         self.write({
             "state": "verified",
             "verifier_id": self.env.user.id,
@@ -375,6 +424,10 @@ class NpoAssessment(models.Model):
 
     def action_approve(self):
         self.ensure_one()
+        if not self.env.user.has_group("npo_partner_id.group_npo_manager"):
+            raise AccessError(_("Hanya Manajer / Administrator NPO yang berwenang menyetujui hasil asesmen."))
+        if self.state != "verified":
+            raise UserError(_("Persetujuan komite hanya dapat dilakukan pada dokumen yang sudah Terverifikasi."))
         self.write({
             "state": "approved",
             "approver_id": self.env.user.id,
@@ -385,15 +438,29 @@ class NpoAssessment(models.Model):
 
     def action_reject(self):
         self.ensure_one()
+        if not self.env.user.has_group("npo_partner_id.group_npo_manager"):
+            raise AccessError(_("Hanya Manajer / Administrator NPO yang berwenang menolak hasil asesmen."))
+        if self.state not in ("submitted", "verified"):
+            raise UserError(_("Penolakan hanya dapat dilakukan pada status Menunggu Review atau Terverifikasi."))
         self.state = "rejected"
 
     def action_cancel(self):
         self.ensure_one()
+        if self.state not in ("draft", "in_progress"):
+            raise UserError(_("Pembatalan hanya dapat dilakukan pada status Draft Rencana atau Sedang Disurvei."))
         self.state = "cancel"
 
     def action_reset_draft(self):
         self.ensure_one()
-        self.state = "draft"
+        if self.state not in ("rejected", "cancel"):
+            raise UserError(_("Reset ke Draft hanya dapat dilakukan dari status Ditolak atau Dibatalkan."))
+        self.write({
+            "state": "draft",
+            "verifier_id": False,
+            "verification_date": False,
+            "approver_id": False,
+            "approval_date": False,
+        })
 
 
 class NpoAssessmentLine(models.Model):
@@ -438,6 +505,69 @@ class NpoAssessmentLine(models.Model):
     notes = fields.Char(
         string="Catatan Lapangan",
     )
+
+    if hasattr(models, "Constraint"):
+        _assessment_criterion_uniq = models.Constraint(
+            "unique(assessment_id, criterion_id)",
+            "Setiap indikator kriteria hanya boleh dinilai satu kali per dokumen asesmen!",
+        )
+    else:
+        _sql_constraints = [
+            (
+                "assessment_criterion_uniq",
+                "unique(assessment_id, criterion_id)",
+                "Setiap indikator kriteria hanya boleh dinilai satu kali per dokumen asesmen!",
+            ),
+        ]
+
+    @api.constrains("category_id", "criterion_id", "option_id")
+    def _check_criterion_consistency(self):
+        for rec in self:
+            if rec.criterion_id and rec.category_id and rec.criterion_id.category_id != rec.category_id:
+                raise ValidationError(
+                    _("Kriteria '%(crit)s' tidak termasuk dalam kategori '%(cat)s'.")
+                    % {"crit": rec.criterion_id.name, "cat": rec.category_id.name}
+                )
+            if rec.option_id and rec.criterion_id and rec.option_id.criterion_id != rec.criterion_id:
+                raise ValidationError(
+                    _("Opsi kondisi '%(opt)s' bukan milik parameter '%(crit)s'.")
+                    % {"opt": rec.option_id.name, "crit": rec.criterion_id.name}
+                )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        assessment_ids = {vals.get("assessment_id") for vals in vals_list if vals.get("assessment_id")}
+        if assessment_ids:
+            locked = self.env["npo.assessment"].browse(list(assessment_ids)).filtered(
+                lambda a: a.state in ("approved", "rejected", "cancel")
+            )
+            if locked:
+                raise UserError(
+                    _("Tidak dapat menambahkan parameter pada dokumen asesmen yang sudah final/dibatalkan (%s).")
+                    % ", ".join(locked.mapped("name"))
+                )
+        return super().create(vals_list)
+
+    def write(self, vals):
+        assessments = self.mapped("assessment_id")
+        if vals.get("assessment_id"):
+            assessments |= self.env["npo.assessment"].browse(vals["assessment_id"])
+        locked = assessments.filtered(lambda a: a.state in ("approved", "rejected", "cancel"))
+        if locked:
+            raise UserError(
+                _("Tidak dapat mengubah parameter pada dokumen asesmen yang sudah final/dibatalkan (%s).")
+                % ", ".join(locked.mapped("name"))
+            )
+        return super().write(vals)
+
+    def unlink(self):
+        locked = self.mapped("assessment_id").filtered(lambda a: a.state in ("approved", "rejected", "cancel"))
+        if locked:
+            raise UserError(
+                _("Tidak dapat menghapus parameter pada dokumen asesmen yang sudah final/dibatalkan (%s).")
+                % ", ".join(locked.mapped("name"))
+            )
+        return super().unlink()
 
     @api.depends("option_id", "option_id.score")
     def _compute_score(self):

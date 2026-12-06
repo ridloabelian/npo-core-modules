@@ -1,13 +1,15 @@
 # Copyright 2026 Inisiatif Mandiri Filantropi Indonesia
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl.html).
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class NpoDisbursementProgram(models.Model):
     _name = "npo.disbursement.program"
     _description = "Program Penyaluran Manfaat & Bantuan Sosial"
     _order = "name asc"
+    _rec_names_search = ["name", "code"]
 
     name = fields.Char(
         string="Nama Program Penyaluran",
@@ -74,6 +76,11 @@ class NpoDisbursementProgram(models.Model):
     description = fields.Text(
         string="Kriteria Kelayakan & Deskripsi Program",
     )
+    request_ids = fields.One2many(
+        comodel_name="npo.disbursement.request",
+        inverse_name="program_id",
+        string="Daftar Permohonan Penyaluran",
+    )
 
     if hasattr(models, "Constraint"):
         _code_company_uniq = models.Constraint("unique(code, company_id)", "Kode Program Penyaluran harus unik per lembaga!")
@@ -82,16 +89,18 @@ class NpoDisbursementProgram(models.Model):
             ("code_company_uniq", "unique(code, company_id)", "Kode Program Penyaluran harus unik per lembaga!"),
         ]
 
-    @api.depends("company_id")
+    @api.constrains("budget_amount")
+    def _check_budget_amount(self):
+        for rec in self:
+            if rec.budget_amount < 0:
+                raise ValidationError(_("Alokasi pagu anggaran program tidak boleh bernilai negatif."))
+
+    @api.depends("budget_amount", "request_ids.state", "request_ids.amount")
     def _compute_disbursed_stats(self):
         # Mengkalkulasi realisasi dari npo.disbursement.request yang berstatus 'done'
-        req_obj = self.env["npo.disbursement.request"]
         for rec in self:
-            requests = req_obj.search([
-                ("program_id", "=", rec.id),
-                ("state", "=", "done"),
-            ])
-            total_disbursed = sum(requests.mapped("amount"))
+            done_requests = rec.request_ids.filtered(lambda r: r.state == "done")
+            total_disbursed = sum(done_requests.mapped("amount"))
             rec.disbursed_amount = total_disbursed
-            rec.disbursement_count = len(requests)
+            rec.disbursement_count = len(done_requests)
             rec.remaining_budget = rec.budget_amount - total_disbursed if rec.budget_amount else 0.0

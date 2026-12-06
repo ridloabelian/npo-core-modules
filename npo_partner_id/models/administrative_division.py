@@ -8,6 +8,7 @@ class NpoAdministrativeProvince(models.Model):
     _name = "npo.administrative.province"
     _description = "Wilayah Administrasi: Provinsi (Kemendagri)"
     _order = "code asc"
+    _rec_names_search = ["name", "code"]
 
     code = fields.Char(
         string="Kode Kemendagri",
@@ -53,6 +54,7 @@ class NpoAdministrativeRegency(models.Model):
     _name = "npo.administrative.regency"
     _description = "Wilayah Administrasi: Kabupaten / Kota (Kemendagri)"
     _order = "code asc"
+    _rec_names_search = ["name", "code"]
 
     code = fields.Char(
         string="Kode Kemendagri",
@@ -115,6 +117,7 @@ class NpoAdministrativeDistrict(models.Model):
     _name = "npo.administrative.district"
     _description = "Wilayah Administrasi: Kecamatan (Kemendagri)"
     _order = "code asc"
+    _rec_names_search = ["name", "code"]
 
     code = fields.Char(
         string="Kode Kemendagri",
@@ -174,6 +177,7 @@ class NpoAdministrativeVillage(models.Model):
     _name = "npo.administrative.village"
     _description = "Wilayah Administrasi: Kelurahan / Desa (Kemendagri)"
     _order = "code asc"
+    _rec_names_search = ["name", "code"]
 
     code = fields.Char(
         string="Kode Kemendagri",

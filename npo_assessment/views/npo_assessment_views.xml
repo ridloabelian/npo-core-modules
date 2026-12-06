@@ -81,7 +81,7 @@
                     <div class="alert alert-info d-flex justify-content-between align-items-center mb-3 p-3" role="alert">
                         <div>
                             <strong>Skor Kerentanan: </strong>
-                            <field name="total_score" class="h4 font-weight-bold mb-0 text-primary"/>
+                            <field name="total_score" class="h4 fw-bold mb-0 text-primary"/>
                             <span class="text-muted"> / 100</span>
                         </div>
                         <div>
@@ -121,20 +121,20 @@
                         <page string="Dokumentasi Foto Lapangan &amp; Berkas" name="page_photos">
                             <group string="Dokumen Pendukung">
                                 <group>
-                                    <field name="has_sktm"/>
-                                    <field name="sktm_number" invisible="not has_sktm"/>
-                                    <field name="sktm_date" invisible="not has_sktm"/>
+                                    <field name="has_sktm" readonly="state in ('approved', 'rejected', 'cancel')"/>
+                                    <field name="sktm_number" invisible="not has_sktm" readonly="state in ('approved', 'rejected', 'cancel')"/>
+                                    <field name="sktm_date" invisible="not has_sktm" readonly="state in ('approved', 'rejected', 'cancel')"/>
                                 </group>
                                 <group>
-                                    <field name="has_medical_certificate"/>
-                                    <field name="medical_diagnosis" invisible="not has_medical_certificate"/>
+                                    <field name="has_medical_certificate" readonly="state in ('approved', 'rejected', 'cancel')"/>
+                                    <field name="medical_diagnosis" invisible="not has_medical_certificate" readonly="state in ('approved', 'rejected', 'cancel')"/>
                                 </group>
                             </group>
                             <group string="File Berkas Pendukung (PDF/KTP/KK)">
-                                <field name="attachment_ids" widget="many2many_binary" string="Unggah Dokumen"/>
+                                <field name="attachment_ids" widget="many2many_binary" string="Unggah Dokumen" readonly="state in ('approved', 'rejected', 'cancel')"/>
                             </group>
                             <separator string="Galeri Foto Lapangan Surveyor"/>
-                            <field name="photo_ids">
+                            <field name="photo_ids" readonly="state in ('approved', 'rejected', 'cancel')">
                                 <list editable="bottom">
                                     <field name="name" string="Judul Foto"/>
                                     <field name="photo_type" string="Kategori Foto"/>
@@ -148,23 +148,23 @@
                         <page string="Rekomendasi &amp; Catatan Komite" name="page_notes">
                             <group>
                                 <group string="Rekomendasi Bantuan">
-                                    <field name="recommended_aid_type"/>
+                                    <field name="recommended_aid_type" readonly="state in ('approved', 'rejected', 'cancel')"/>
                                     <field name="currency_id" invisible="1"/>
-                                    <field name="recommended_amount" widget="monetary"/>
+                                    <field name="recommended_amount" widget="monetary" readonly="state in ('approved', 'rejected', 'cancel')"/>
                                 </group>
                                 <group string="Geolokasi &amp; GPS">
-                                    <field name="address_surveyed" placeholder="Alamat fisik jika beda dari KTP"/>
-                                    <field name="latitude"/>
-                                    <field name="longitude"/>
+                                    <field name="address_surveyed" placeholder="Alamat fisik jika beda dari KTP" readonly="state in ('approved', 'rejected', 'cancel')"/>
+                                    <field name="latitude" readonly="state in ('approved', 'rejected', 'cancel')"/>
+                                    <field name="longitude" readonly="state in ('approved', 'rejected', 'cancel')"/>
                                     <field name="google_maps_url" widget="url" invisible="not google_maps_url"/>
                                 </group>
                             </group>
                             <group>
                                 <group string="Catatan Observasi Surveyor Lapangan">
-                                    <field name="surveyor_notes" placeholder="Narasi temuan faktual kondisi keluarga calon penerima..."/>
+                                    <field name="surveyor_notes" placeholder="Narasi temuan faktual kondisi keluarga calon penerima..." readonly="state in ('approved', 'rejected', 'cancel')"/>
                                 </group>
                                 <group string="Catatan Komite / Reviewer">
-                                    <field name="reviewer_notes" placeholder="Keputusan sidang komite kelayakan..."/>
+                                    <field name="reviewer_notes" placeholder="Keputusan sidang komite kelayakan..." readonly="state in ('approved', 'rejected', 'cancel')"/>
                                 </group>
                             </group>
                         </page>

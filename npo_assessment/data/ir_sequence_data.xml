@@ -3,7 +3,7 @@
     <record id="seq_npo_assessment" model="ir.sequence">
         <field name="name">Nomor Asesmen Kelayakan</field>
         <field name="code">npo.assessment.sequence</field>
-        <field name="prefix">ASM/%(range_year)s/%(range_month)s/</field>
+        <field name="prefix">ASM/%(year)s/%(month)s/</field>
         <field name="padding">4</field>
         <field name="company_id" eval="False"/>
     </record>

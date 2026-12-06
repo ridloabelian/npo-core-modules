@@ -75,6 +75,7 @@
                 <field name="category_id"/>
                 <field name="name"/>
                 <field name="code"/>
+                <field name="weight"/>
                 <field name="active" widget="boolean_toggle"/>
             </list>
         </field>
@@ -99,6 +100,7 @@
                             <field name="sequence"/>
                         </group>
                         <group>
+                            <field name="weight"/>
                             <field name="active"/>
                         </group>
                     </group>

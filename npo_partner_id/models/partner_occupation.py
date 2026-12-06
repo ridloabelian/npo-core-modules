@@ -8,6 +8,7 @@ class NpoPartnerOccupation(models.Model):
     _name = "npo.partner.occupation"
     _description = "Master Data Pekerjaan & Profesi (Standar BPS/Kemenaker)"
     _order = "sequence asc, name asc"
+    _rec_names_search = ["name", "code"]
 
     name = fields.Char(
         string="Nama Pekerjaan / Profesi",

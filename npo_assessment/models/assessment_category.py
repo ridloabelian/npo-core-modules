@@ -1,7 +1,8 @@
 # Copyright 2026 Inisiatif Mandiri Filantropi Indonesia
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl.html).
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class NpoAssessmentCategory(models.Model):
@@ -52,6 +53,12 @@ class NpoAssessmentCategory(models.Model):
         _sql_constraints = [
             ("code_uniq", "unique(code)", "Kode Kategori Penilaian harus unik!"),
         ]
+
+    @api.constrains("weight")
+    def _check_weight(self):
+        for rec in self:
+            if not (0.0 <= rec.weight <= 100.0):
+                raise ValidationError(_("Bobot kategori penilaian harus berada antara 0% sampai 100%."))
 
     @api.depends("criterion_ids")
     def _compute_criterion_count(self):

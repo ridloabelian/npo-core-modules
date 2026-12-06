@@ -17,23 +17,19 @@
                 </div>
             </xpath>
 
-            <!-- Indonesian Address Extension -->
-            <xpath expr="//div[hasclass('o_address_format')]" position="replace">
-                <div class="o_address_format">
-                    <field name="street" placeholder="Jalan / Gang / Blok / No. Rumah" class="o_address_street"/>
-                    <div class="o_row">
-                        <field name="rt" placeholder="RT (001)" style="width: 48%; margin-right: 4%;"/>
-                        <field name="rw" placeholder="RW (002)" style="width: 48%;"/>
-                    </div>
-                    <field name="province_id" placeholder="Pilih Provinsi..." options="{'no_open': True, 'no_create': True}"/>
-                    <field name="regency_id" placeholder="Pilih Kabupaten/Kota..." options="{'no_open': True, 'no_create': True}"/>
-                    <field name="district_id" placeholder="Pilih Kecamatan..." options="{'no_open': True, 'no_create': True}"/>
-                    <field name="village_id" placeholder="Pilih Kelurahan/Desa..." options="{'no_open': True, 'no_create': True}"/>
-                    <div class="o_row">
-                        <field name="postal_code" placeholder="Kode Pos" style="width: 48%; margin-right: 4%;"/>
-                        <field name="country_id" placeholder="Negara" class="o_address_country" options="{'no_open': True, 'no_create': True}"/>
-                    </div>
+            <!-- Indonesian Address Extension (non-destructive) -->
+            <xpath expr="//sheet/group//div[hasclass('o_address_format')]/field[@name='street']" position="after">
+                <div class="o_row">
+                    <field name="rt" placeholder="RT (001)" style="width: 48%; margin-right: 4%;"/>
+                    <field name="rw" placeholder="RW (002)" style="width: 48%;"/>
                 </div>
+            </xpath>
+            <xpath expr="//sheet/group//div[hasclass('o_address_format')]/field[@name='country_id']" position="before">
+                <field name="province_id" placeholder="Pilih Provinsi..." options="{'no_open': True, 'no_create': True}"/>
+                <field name="regency_id" placeholder="Pilih Kabupaten/Kota..." options="{'no_open': True, 'no_create': True}"/>
+                <field name="district_id" placeholder="Pilih Kecamatan..." options="{'no_open': True, 'no_create': True}"/>
+                <field name="village_id" placeholder="Pilih Kelurahan/Desa..." options="{'no_open': True, 'no_create': True}"/>
+                <field name="postal_code" placeholder="Kode Pos NPO"/>
             </xpath>
 
             <!-- Notebook tabs for NPO Social & Demographic Profile -->
@@ -45,39 +41,40 @@
                             <field name="nik" placeholder="16 digit NIK KTP"/>
                             <field name="kk_number" placeholder="16 digit Nomor Kartu Keluarga"/>
                             <field name="npwp" placeholder="15/16 digit NPWP"/>
-                            <field name="nib" invisible="is_company == False" placeholder="13 digit NIB"/>
+                            <field name="nib" invisible="not is_company" placeholder="13 digit NIB"/>
                         </group>
                         <group string="Demografi &amp; Status Personal">
-                            <field name="gender" invisible="is_company == True"/>
-                            <label for="birth_place" string="Kelahiran" invisible="is_company == True"/>
-                            <div class="o_row" invisible="is_company == True">
+                            <field name="gender" invisible="is_company"/>
+                            <label for="birth_place" string="Kelahiran" invisible="is_company"/>
+                            <div class="o_row" invisible="is_company">
                                 <field name="birth_place" placeholder="Tempat Lahir"/>
                                 <field name="birth_date"/>
                             </div>
-                            <field name="age" invisible="is_company == True"/>
-                            <field name="religion" invisible="is_company == True"/>
-                            <field name="blood_type" invisible="is_company == True"/>
-                            <field name="marital_status" invisible="is_company == True"/>
-                            <field name="last_education" invisible="is_company == True"/>
+                            <field name="age" invisible="is_company"/>
+                            <field name="religion" invisible="is_company"/>
+                            <field name="blood_type" invisible="is_company"/>
+                            <field name="marital_status" invisible="is_company"/>
+                            <field name="last_education" invisible="is_company"/>
                         </group>
                     </group>
                     <group>
                         <group string="Ekonomi &amp; Pekerjaan">
+                            <field name="currency_id" invisible="1"/>
                             <field name="occupation_id"/>
                             <field name="occupation_description"/>
-                            <field name="monthly_income"/>
-                            <field name="monthly_expense"/>
+                            <field name="monthly_income" widget="monetary"/>
+                            <field name="monthly_expense" widget="monetary"/>
                         </group>
                         <group string="Susunan Keluarga">
-                            <field name="family_role" invisible="is_company == True"/>
-                            <field name="head_of_family_id" invisible="family_role == 'head' or is_company == True"/>
-                            <field name="dependent_count" invisible="is_company == True"/>
+                            <field name="family_role" invisible="is_company"/>
+                            <field name="head_of_family_id" invisible="family_role == 'head' or is_company"/>
+                            <field name="dependent_count" invisible="is_company"/>
                         </group>
                     </group>
                     <group string="Alamat Terstandarisasi Kemendagri">
                         <field name="full_administrative_address" readonly="1" nolabel="1"/>
                     </group>
-                    <field name="family_member_ids" invisible="family_role != 'head' or is_company == True">
+                    <field name="family_member_ids" invisible="family_role != 'head' or is_company">
                         <list editable="bottom">
                             <field name="name"/>
                             <field name="family_role"/>
