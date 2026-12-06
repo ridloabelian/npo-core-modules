@@ -3,6 +3,7 @@
 
 import re
 from datetime import date
+from dateutil.relativedelta import relativedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
@@ -81,7 +82,8 @@ class ResPartner(models.Model):
     age = fields.Integer(
         string="Usia (Tahun)",
         compute="_compute_age",
-        store=True,
+        search="_search_age",
+        store=False,
     )
     marital_status = fields.Selection(
         selection=[
@@ -143,7 +145,8 @@ class ResPartner(models.Model):
     currency_id = fields.Many2one(
         comodel_name="res.currency",
         string="Mata Uang",
-        default=lambda self: self.env.company.currency_id,
+        compute="_compute_npo_currency_id",
+        readonly=True,
     )
     monthly_income = fields.Monetary(
         string="Penghasilan Rata-rata / Bulan",
@@ -249,47 +252,168 @@ class ResPartner(models.Model):
             ),
         ]
 
+    @api.model
+    def _npo_setup_security_groups(self):
+        """Konfigurasi grup keamanan NPO secara kompatibel untuk Odoo 18, 19, dan 20."""
+        ResGroups = self.env["res.groups"].sudo()
+        category = self.env.ref("npo_partner_id.category_npo_management", raise_if_not_found=False)
+        group_user = self.env.ref("npo_partner_id.group_npo_user", raise_if_not_found=False)
+        group_surveyor = self.env.ref("npo_partner_id.group_npo_surveyor", raise_if_not_found=False)
+        group_manager = self.env.ref("npo_partner_id.group_npo_manager", raise_if_not_found=False)
+        user_root = self.env.ref("base.user_root", raise_if_not_found=False)
+        user_admin = self.env.ref("base.user_admin", raise_if_not_found=False)
+
+        admin_users = [u.id for u in (user_root, user_admin) if u]
+        if group_manager and admin_users:
+            user_field = "user_ids" if "user_ids" in ResGroups._fields else "users" if "users" in ResGroups._fields else None
+            if user_field:
+                group_manager.sudo().write({user_field: [(4, uid) for uid in admin_users]})
+
+        group_ids = [g.id for g in (group_user, group_surveyor, group_manager) if g]
+        if category and group_ids:
+            npo_groups = ResGroups.browse(group_ids)
+            if "category_id" in ResGroups._fields:
+                npo_groups.write({"category_id": category.id})
+            elif "privilege_id" in ResGroups._fields and "res.groups.privilege" in self.env:
+                Privilege = self.env["res.groups.privilege"].sudo()
+                privilege = Privilege.search(
+                    [("category_id", "=", category.id), ("name", "=", category.name)],
+                    limit=1,
+                )
+                if not privilege:
+                    privilege = Privilege.create({
+                        "name": category.name,
+                        "category_id": category.id,
+                        "sequence": category.sequence,
+                    })
+                npo_groups.write({"privilege_id": privilege.id})
+
+    @api.model
+    def _sanitize_id_vals(self, vals):
+        """Membersihkan spasi berlebih dan mengubah string kosong identitas menjadi False tanpa mutasi dict asal."""
+        res = dict(vals)
+        for field_name in ("nik", "kk_number", "npwp", "nib"):
+            if field_name in res:
+                val = res[field_name]
+                if isinstance(val, str):
+                    res[field_name] = val.strip() or False
+                elif not val:
+                    res[field_name] = False
+        return res
+
     @api.model_create_multi
     def create(self, vals_list):
-        for vals in vals_list:
-            # Standarisasi NIK & KK (strip whitespace, None jika string kosong agar sql constraint tidak clash)
-            if "nik" in vals:
-                vals["nik"] = vals["nik"].strip() if vals["nik"] else False
-            if "kk_number" in vals:
-                vals["kk_number"] = vals["kk_number"].strip() if vals["kk_number"] else False
-            if "npwp" in vals:
-                vals["npwp"] = vals["npwp"].strip() if vals["npwp"] else False
-            if "nib" in vals:
-                vals["nib"] = vals["nib"].strip() if vals["nib"] else False
-        return super().create(vals_list)
+        sanitized_list = [self._sanitize_id_vals(vals) for vals in vals_list]
+        return super().create(sanitized_list)
 
     def write(self, vals):
-        if "nik" in vals:
-            vals["nik"] = vals["nik"].strip() if vals["nik"] else False
-        if "kk_number" in vals:
-            vals["kk_number"] = vals["kk_number"].strip() if vals["kk_number"] else False
-        if "npwp" in vals:
-            vals["npwp"] = vals["npwp"].strip() if vals["npwp"] else False
-        if "nib" in vals:
-            vals["nib"] = vals["nib"].strip() if vals["nib"] else False
-        return super().write(vals)
+        return super().write(self._sanitize_id_vals(vals))
+
+    @api.depends("company_id")
+    def _compute_npo_currency_id(self):
+        default_currency = self.env.company.currency_id
+        for rec in self:
+            rec.currency_id = rec.company_id.currency_id or default_currency
 
     @api.depends("birth_date")
     def _compute_age(self):
-        today = date.today()
+        today = fields.Date.context_today(self)
         for rec in self:
             if rec.birth_date:
                 born = rec.birth_date
-                rec.age = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+                age_val = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+                rec.age = max(0, age_val)
             else:
                 rec.age = 0
+
+    @api.model
+    def _search_age(self, operator, value):
+        """Menerjemahkan pencarian usia ke domain birth_date secara dinamis."""
+        today = fields.Date.context_today(self)
+
+        def _cutoff(years):
+            return today - relativedelta(years=years)
+
+        def _combine_or(domains):
+            if not domains:
+                return [(0, "=", 1)]
+            result = list(domains[0])
+            for dom in domains[1:]:
+                result = ["|"] + result + list(dom)
+            return result
+
+        def _domain_for_single(op, age_val):
+            if op in ("=", "=="):
+                if age_val < 0:
+                    return [(0, "=", 1)]
+                if age_val == 0:
+                    return ["|", ("birth_date", "=", False), ("birth_date", ">", _cutoff(1))]
+                return [
+                    "&",
+                    "&",
+                    ("birth_date", "!=", False),
+                    ("birth_date", "<=", _cutoff(age_val)),
+                    ("birth_date", ">", _cutoff(age_val + 1)),
+                ]
+            if op in ("!=", "<>"):
+                if age_val < 0:
+                    return [(1, "=", 1)]
+                if age_val == 0:
+                    return ["&", ("birth_date", "!=", False), ("birth_date", "<=", _cutoff(1))]
+                return [
+                    "|",
+                    "|",
+                    ("birth_date", "=", False),
+                    ("birth_date", ">", _cutoff(age_val)),
+                    ("birth_date", "<=", _cutoff(age_val + 1)),
+                ]
+            if op == ">=":
+                if age_val <= 0:
+                    return [(1, "=", 1)]
+                return ["&", ("birth_date", "!=", False), ("birth_date", "<=", _cutoff(age_val))]
+            if op == ">":
+                if age_val < 0:
+                    return [(1, "=", 1)]
+                return ["&", ("birth_date", "!=", False), ("birth_date", "<=", _cutoff(age_val + 1))]
+            if op == "<":
+                if age_val <= 0:
+                    return [(0, "=", 1)]
+                return ["|", ("birth_date", "=", False), ("birth_date", ">", _cutoff(age_val))]
+            if op == "<=":
+                if age_val < 0:
+                    return [(0, "=", 1)]
+                return ["|", ("birth_date", "=", False), ("birth_date", ">", _cutoff(age_val + 1))]
+            return [(1, "=", 1)]
+
+        if operator in ("in", "not in"):
+            values = value if isinstance(value, (list, tuple, set)) else [value]
+            parsed_vals = []
+            for item in values:
+                if item is False or item is None:
+                    parsed_vals.append(0)
+                else:
+                    parsed_vals.append(int(item))
+            if operator == "in":
+                return _combine_or([_domain_for_single("=", v) for v in parsed_vals])
+            if not parsed_vals:
+                return [(1, "=", 1)]
+            combined = []
+            for v in parsed_vals:
+                combined.extend(_domain_for_single("!=", v))
+            return combined
+
+        if value is False or value is None:
+            parsed = 0
+        else:
+            parsed = int(value)
+        return _domain_for_single(operator, parsed)
 
     @api.depends("family_member_ids")
     def _compute_dependent_count(self):
         for rec in self:
             rec.dependent_count = len(rec.family_member_ids)
 
-    @api.depends("street", "rt", "rw", "village_id", "district_id", "regency_id", "province_id", "postal_code")
+    @api.depends("street", "rt", "rw", "village_id", "district_id", "regency_id", "province_id", "postal_code", "zip")
     def _compute_full_administrative_address(self):
         for rec in self:
             parts = []
@@ -312,15 +436,61 @@ class ResPartner(models.Model):
                 parts.append(f"{prefix} {rec.regency_id.name}")
             if rec.province_id:
                 parts.append(f"Prov. {rec.province_id.name}")
-            if rec.postal_code:
-                parts.append(rec.postal_code)
+            postal = rec.postal_code or rec.zip
+            if postal:
+                parts.append(postal)
 
             rec.full_administrative_address = ", ".join(parts) if parts else ""
 
     # -------------------------------------------------------------------------
-    # VALIDASI INTEGRITAS NIK, KK, NPWP, NIB
+    # VALIDASI INTEGRITAS NIK, KK, NPWP, NIB & PROFIL SOSIAL
     # -------------------------------------------------------------------------
-    @api.constrains("nik", "gender", "birth_date")
+    @api.constrains("birth_date")
+    def _check_birth_date(self):
+        today = fields.Date.context_today(self)
+        for rec in self:
+            if rec.birth_date and rec.birth_date > today:
+                raise ValidationError(
+                    _("Tanggal lahir (%s) tidak boleh melebihi tanggal hari ini.")
+                    % rec.birth_date.strftime("%d-%m-%Y")
+                )
+
+    @api.constrains("monthly_income", "monthly_expense")
+    def _check_financial_amounts(self):
+        for rec in self:
+            if rec.monthly_income < 0:
+                raise ValidationError(_("Penghasilan rata-rata / bulan tidak boleh bernilai negatif."))
+            if rec.monthly_expense < 0:
+                raise ValidationError(_("Pengeluaran pokok / bulan tidak boleh bernilai negatif."))
+
+    @api.constrains("head_of_family_id", "family_role")
+    def _check_family_hierarchy(self):
+        for rec in self:
+            if rec.head_of_family_id and rec.head_of_family_id == rec:
+                raise ValidationError(_("Kontak tidak dapat menjadi Kepala Keluarga bagi dirinya sendiri."))
+            if rec.family_role == "head" and rec.head_of_family_id:
+                raise ValidationError(
+                    _("Kontak dengan kedudukan 'Kepala Keluarga' tidak boleh memiliki referensi Kepala Keluarga lain.")
+                )
+
+    @api.onchange("family_role")
+    def _onchange_family_role(self):
+        if self.family_role == "head":
+            self.head_of_family_id = False
+
+    @api.onchange("nik")
+    def _onchange_nik(self):
+        if not self.nik:
+            return
+        cleaned = self.nik.strip()
+        if re.match(r"^\d{16}$", cleaned) and not self.gender:
+            day = int(cleaned[6:8])
+            if 41 <= day <= 71:
+                self.gender = "female"
+            elif 1 <= day <= 31:
+                self.gender = "male"
+
+    @api.constrains("nik", "gender", "birth_date", "company_id")
     def _check_nik(self):
         for rec in self:
             if not rec.nik:
@@ -365,6 +535,19 @@ class ResPartner(models.Model):
                     % {"nik": rec.nik, "day": day_str}
                 )
 
+            # Cek validitas tanggal kalender (mis. 30 Feb, 31 Apr, atau 29 Feb non-kabisat)
+            actual_day = day - 40 if is_valid_female_day else day
+            check_year = rec.birth_date.year if rec.birth_date else (2000 + year_2digit)
+            try:
+                date(check_year, month, actual_day)
+            except ValueError:
+                raise ValidationError(
+                    _(
+                        "Tanggal lahir pada NIK '%(nik)s' (%(day)02d-%(month)02d-%(year)02d) tidak valid secara kalender!"
+                    )
+                    % {"nik": rec.nik, "day": actual_day, "month": month, "year": year_2digit}
+                )
+
             # Cek konsistensi jenis kelamin jika diisi
             if rec.gender == "female" and is_valid_male_day:
                 raise ValidationError(
@@ -385,11 +568,11 @@ class ResPartner(models.Model):
 
             # Cek konsistensi tanggal lahir jika diisi
             if rec.birth_date:
-                expected_day = rec.birth_date.day + 40 if rec.gender == "female" or is_valid_female_day else rec.birth_date.day
-                expected_month = rec.birth_date.month
-                expected_year_2digit = rec.birth_date.year % 100
-
-                if (day != expected_day) or (month != expected_month) or (year_2digit != expected_year_2digit):
+                if (
+                    (actual_day != rec.birth_date.day)
+                    or (month != rec.birth_date.month)
+                    or (year_2digit != rec.birth_date.year % 100)
+                ):
                     raise ValidationError(
                         _(
                             "Inkonsistensi Tanggal Lahir: Kode tanggal lahir di NIK (%(day)02d-%(month)02d-%(year)02d) "
@@ -403,8 +586,8 @@ class ResPartner(models.Model):
                         }
                     )
 
-            # 3. Deteksi Duplikasi NIK secara Proaktif
-            dup = self.search(
+            # 3. Deteksi Duplikasi NIK secara Proaktif (abaikan record rules & status arsip)
+            dup = self.sudo().with_context(active_test=False).search(
                 [
                     ("nik", "=", rec.nik),
                     ("id", "!=", rec.id),
@@ -420,7 +603,7 @@ class ResPartner(models.Model):
                     % {"nik": rec.nik, "name": dup.name, "id": dup.id}
                 )
 
-    @api.constrains("kk_number", "family_role")
+    @api.constrains("kk_number", "family_role", "company_id")
     def _check_kk_number(self):
         for rec in self:
             if not rec.kk_number:
@@ -435,7 +618,7 @@ class ResPartner(models.Model):
 
             # Cegah duplikasi Kepala Keluarga dalam satu Nomor KK yang sama
             if rec.family_role == "head":
-                dup_head = self.search(
+                dup_head = self.sudo().search(
                     [
                         ("kk_number", "=", rec.kk_number),
                         ("family_role", "=", "head"),
@@ -458,6 +641,11 @@ class ResPartner(models.Model):
         for rec in self:
             if not rec.npwp:
                 continue
+            if not re.fullmatch(r"[\d.\-\s]+", rec.npwp):
+                raise ValidationError(
+                    _("NPWP '%s' tidak valid! NPWP hanya boleh berisi angka serta tanda titik atau strip.")
+                    % rec.npwp
+                )
             clean_npwp = re.sub(r"[^0-9]", "", rec.npwp)
             if len(clean_npwp) not in (15, 16):
                 raise ValidationError(
@@ -470,6 +658,11 @@ class ResPartner(models.Model):
         for rec in self:
             if not rec.nib:
                 continue
+            if not re.fullmatch(r"[\d.\-\s]+", rec.nib):
+                raise ValidationError(
+                    _("NIB '%s' tidak valid! Nomor Induk Berusaha (NIB) hanya boleh berisi angka.")
+                    % rec.nib
+                )
             clean_nib = re.sub(r"[^0-9]", "", rec.nib)
             if len(clean_nib) != 13:
                 raise ValidationError(
@@ -486,14 +679,19 @@ class ResPartner(models.Model):
             self.district_id = self.village_id.district_id
             self.regency_id = self.village_id.regency_id
             self.province_id = self.village_id.province_id
+            if self.regency_id:
+                self.city = self.regency_id.name
             if self.village_id.postal_code:
                 self.postal_code = self.village_id.postal_code
+                self.zip = self.village_id.postal_code
 
     @api.onchange("district_id")
     def _onchange_district_id(self):
         if self.district_id:
             self.regency_id = self.district_id.regency_id
             self.province_id = self.district_id.province_id
+            if self.regency_id:
+                self.city = self.regency_id.name
             if self.village_id and self.village_id.district_id != self.district_id:
                 self.village_id = False
 
@@ -501,6 +699,7 @@ class ResPartner(models.Model):
     def _onchange_regency_id(self):
         if self.regency_id:
             self.province_id = self.regency_id.province_id
+            self.city = self.regency_id.name
             if self.district_id and self.district_id.regency_id != self.regency_id:
                 self.district_id = False
             if self.village_id and self.village_id.regency_id != self.regency_id:

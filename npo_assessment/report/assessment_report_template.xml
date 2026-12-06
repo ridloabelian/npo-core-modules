@@ -71,7 +71,7 @@
                         <!-- RINCIAN PARAMETER YANG DINILAI -->
                         <h6 style="font-weight: bold; margin-bottom: 8px;">RINCIAN OBSERVASI PARAMETER LAPANGAN</h6>
                         <table class="table table-sm table-bordered mb-3" style="font-size: 9.5pt;">
-                            <thead class="thead-light">
+                            <thead class="table-light">
                                 <tr class="text-center" style="background-color: #e9ecef;">
                                     <th style="width: 5%;">No</th>
                                     <th style="width: 25%;">Kategori</th>
@@ -83,11 +83,11 @@
                             <tbody>
                                 <t t-set="i" t-value="1"/>
                                 <tr t-foreach="doc.line_ids" t-as="line">
-                                    <td class="text-center"><span t-esc="i"/></td>
+                                    <td class="text-center"><span t-out="i"/></td>
                                     <td><span t-field="line.category_id.name"/></td>
                                     <td><span t-field="line.criterion_id.name"/></td>
                                     <td><span t-field="line.option_id.name"/></td>
-                                    <td class="text-center font-weight-bold">
+                                    <td class="text-center fw-bold">
                                         <span t-field="line.score"/>
                                     </td>
                                     <t t-set="i" t-value="i + 1"/>
@@ -100,7 +100,12 @@
                             <div class="col-6">
                                 <div style="border: 1px solid #ccc; padding: 8px; border-radius: 4px; min-height: 90px;">
                                     <strong>Catatan Hasil Survei Lapangan:</strong>
-                                    <div style="font-size: 9pt; margin-top: 4px;" t-raw="doc.surveyor_notes or 'Tidak ada catatan tambahan.'"/>
+                                    <t t-if="doc.surveyor_notes">
+                                        <div style="font-size: 9pt; margin-top: 4px;" t-field="doc.surveyor_notes"/>
+                                    </t>
+                                    <t t-else="">
+                                        <div style="font-size: 9pt; margin-top: 4px;">Tidak ada catatan tambahan.</div>
+                                    </t>
                                 </div>
                             </div>
                             <div class="col-6">
@@ -128,11 +133,11 @@
                             </div>
                             <div class="col-4">
                                 <p style="margin-bottom: 60px;">Verifikator Data,</p>
-                                <p><strong>( <span t-esc="doc.verifier_id.name or '................................'"/> )</strong></p>
+                                <p><strong>( <span t-out="doc.verifier_id.name or '................................'"/> )</strong></p>
                             </div>
                             <div class="col-4">
                                 <p style="margin-bottom: 60px;">Komite Penyaluran / Pimpinan,</p>
-                                <p><strong>( <span t-esc="doc.approver_id.name or '................................'"/> )</strong></p>
+                                <p><strong>( <span t-out="doc.approver_id.name or '................................'"/> )</strong></p>
                             </div>
                         </div>
 

@@ -8,11 +8,11 @@
                     <div class="d-flex justify-content-between align-items-center mb-3 pb-2" style="border-bottom: 2px solid #2c3e50;">
                         <div>
                             <h4 style="font-weight: bold; margin: 0; color: #2c3e50;"><span t-field="doc.company_id.name"/></h4>
-                            <p style="margin: 0; font-size: 9pt; color: #666;">
-                                <span t-field="doc.company_id.street"/>, <span t-field="doc.company_id.city"/>
+                            <p t-if="doc.company_id.street or doc.company_id.city" style="margin: 0; font-size: 9pt; color: #666;">
+                                <span t-if="doc.company_id.street" t-field="doc.company_id.street"/><t t-if="doc.company_id.street and doc.company_id.city">, </t><span t-if="doc.company_id.city" t-field="doc.company_id.city"/>
                             </p>
                         </div>
-                        <div class="text-right">
+                        <div class="text-end">
                             <h3 style="font-weight: bold; letter-spacing: 2px; margin: 0; color: #c0392b;">KUITANSI</h3>
                             <p style="margin: 0; font-size: 9.5pt;">No: <strong><span t-field="doc.receipt_number"/></strong></p>
                         </div>

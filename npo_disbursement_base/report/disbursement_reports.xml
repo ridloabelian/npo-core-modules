@@ -6,7 +6,6 @@
         <field name="model">npo.disbursement.request</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">npo_disbursement_base.report_bast_document</field>
-        <field name="report_file">npo_disbursement_base.report_bast_document</field>
         <field name="print_report_name">'BAST - %s - %s' % (object.bast_number or object.name, object.partner_id.name)</field>
         <field name="binding_model_id" ref="model_npo_disbursement_request"/>
         <field name="binding_type">report</field>
@@ -18,7 +17,6 @@
         <field name="model">npo.disbursement.request</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">npo_disbursement_base.report_receipt_document</field>
-        <field name="report_file">npo_disbursement_base.report_receipt_document</field>
         <field name="print_report_name">'Kuitansi - %s - %s' % (object.receipt_number or object.name, object.partner_id.name)</field>
         <field name="binding_model_id" ref="model_npo_disbursement_request"/>
         <field name="binding_type">report</field>

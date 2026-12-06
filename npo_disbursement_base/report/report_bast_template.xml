@@ -12,7 +12,7 @@
                         </div>
 
                         <!-- KLAUSUL PEMBUKA -->
-                        <p class="text-justify mb-3">
+                        <p class="mb-3" style="text-align: justify;">
                             Pada hari ini, tanggal <strong><span t-field="doc.disbursement_date" t-options='{"widget": "date"}'/></strong>, 
                             telah dilaksanakan serah terima bantuan program kesejahteraan sosial / manfaat yang bertempat di lingkungan tempat tinggal penerima manfaat, 
                             oleh dan antara para pihak sebagai berikut:
@@ -23,7 +23,7 @@
                             <tr>
                                 <td style="width: 5%; vertical-align: top; font-weight: bold;">I.</td>
                                 <td style="width: 25%; vertical-align: top; font-weight: bold;">Nama Petugas / Lembaga</td>
-                                <td style="width: 70%; vertical-align: top;">: <span t-esc="doc.disbursed_by.name or doc.env.user.name"/> (<span t-field="doc.company_id.name"/>)</td>
+                                <td style="width: 70%; vertical-align: top;">: <span t-out="doc.disbursed_by.name or doc.env.user.name"/> (<span t-field="doc.company_id.name"/>)</td>
                             </tr>
                             <tr>
                                 <td></td>
@@ -74,7 +74,7 @@
                         </table>
 
                         <!-- KLAUSUL SERAH TERIMA -->
-                        <p class="text-justify mb-2">
+                        <p class="mb-2" style="text-align: justify;">
                             <strong>PIHAK PERTAMA</strong> telah menyerahkan bantuan program kepada <strong>PIHAK KEDUA</strong>, 
                             dan <strong>PIHAK KEDUA</strong> telah menerima dengan baik dan cukup bantuan melalui Program <strong><span t-field="doc.program_id.name"/></strong> 
                             dengan rincian sebagai berikut:
@@ -92,7 +92,7 @@
                             </div>
                             <div class="row">
                                 <div class="col-4"><strong>Terbilang</strong></div>
-                                <div class="col-8 font-italic">: <em><span t-field="doc.amount_in_words"/></em></div>
+                                <div class="col-8 fst-italic">: <em><span t-field="doc.amount_in_words"/></em></div>
                             </div>
                         </div>
 
@@ -112,18 +112,18 @@
                                 <tbody>
                                     <t t-set="n" t-value="1"/>
                                     <tr t-foreach="doc.line_ids" t-as="item">
-                                        <td class="text-center"><span t-esc="n"/></td>
+                                        <td class="text-center"><span t-out="n"/></td>
                                         <td><span t-field="item.name"/></td>
                                         <td class="text-center"><span t-field="item.quantity"/> <span t-field="item.uom"/></td>
-                                        <td class="text-right"><span t-field="item.unit_price"/></td>
-                                        <td class="text-right"><span t-field="item.subtotal"/></td>
+                                        <td class="text-end"><span t-field="item.unit_price" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                        <td class="text-end"><span t-field="item.subtotal" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
                                         <t t-set="n" t-value="n + 1"/>
                                     </tr>
                                 </tbody>
                             </table>
                         </t>
 
-                        <p class="text-justify mb-4" style="font-size: 10pt;">
+                        <p class="mb-4" style="font-size: 10pt; text-align: justify;">
                             Demikian Berita Acara Serah Terima ini dibuat dan ditandatangani dalam keadaan sadar, sehat jasmani dan rohani, 
                             serta tanpa paksaan dari pihak manapun, untuk dipergunakan sebagaimana mestinya dan menjadi bukti pertanggungjawaban audit yang sah.
                         </p>
@@ -132,15 +132,15 @@
                         <div class="row text-center" style="page-break-inside: avoid; margin-top: 30px;">
                             <div class="col-4">
                                 <p style="margin-bottom: 60px;"><strong>PIHAK PERTAMA</strong><br/>(Yang Menyerahkan)</p>
-                                <p><strong>( <span t-esc="doc.disbursed_by.name or doc.env.user.name"/> )</strong></p>
+                                <p><strong>( <span t-out="doc.disbursed_by.name or doc.env.user.name"/> )</strong></p>
                             </div>
                             <div class="col-4">
                                 <p style="margin-bottom: 60px;"><strong>PIHAK KEDUA</strong><br/>(Yang Menerima)</p>
                                 <p><strong>( <span t-field="doc.partner_id.name"/> )</strong></p>
                             </div>
                             <div class="col-4">
-                                <p style="margin-bottom: 60px;"><strong>SAKSI LAPANGAN</strong><br/>(<span t-esc="doc.witness_role or 'Ketua RT / Tokoh Warga'"/>)</p>
-                                <p><strong>( <span t-esc="doc.witness_name or '................................'"/> )</strong></p>
+                                <p style="margin-bottom: 60px;"><strong>SAKSI LAPANGAN</strong><br/>(<span t-out="doc.witness_role or 'Ketua RT / Tokoh Warga'"/>)</p>
+                                <p><strong>( <span t-out="doc.witness_name or '................................'"/> )</strong></p>
                             </div>
                         </div>
 

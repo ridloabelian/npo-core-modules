@@ -22,6 +22,8 @@
     <record id="group_npo_manager" model="res.groups">
         <field name="name">Manajer / Administrator NPO</field>
         <field name="implied_ids" eval="[(4, ref('group_npo_surveyor'))]"/>
-        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
     </record>
+
+    <!-- Sinkronisasi kategori/privilege & keanggotaan grup lintas Odoo 18/19/20 -->
+    <function model="res.partner" name="_npo_setup_security_groups"/>
 </odoo>
